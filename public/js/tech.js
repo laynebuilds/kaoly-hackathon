@@ -764,7 +764,7 @@ function renderJob(ctx, token) {
           : "Référence introuvable au catalogue : le bureau la complétera."),
         cands.length > 0 && h("div", { class: "cands" }, cands.map((c) => h("button", {
           class: "cand", type: "button", "aria-pressed": String(!!chosen && chosen.ref === c.ref),
-          onclick: () => { if (chosen && chosen.ref === c.ref) choices.delete(i); else choices.set(i, { ...c, qty: p.qty || 1, forDescription: p.description || "" }); renderResult(); },
+          onclick: () => { if (chosen && chosen.ref === c.ref) choices.delete(i); else choices.set(i, { ...c, qty: p.qty || 1, forDescription: p.description || "", rank: parts.slice(0, i).filter((q) => !q.ref && q.description === p.description).length }); renderResult(); },
         }, h("span", null, h("b", null, c.ref), c.libelle || ""), h("span", { class: "price" }, euro(c.prixVenteHt))))));
     });
 
@@ -864,7 +864,11 @@ function renderJob(ctx, token) {
         const used = new Set();
         const extra = [];
         for (const c of picked) {
-          const target = subParts.find((p) => !p.ref && !used.has(p.id) && p.description === c.forDescription);
+          // Same wording, then the same kilos or count, else the same position among parts worded alike.
+          const same = subParts.filter((p) => !p.ref && p.description === c.forDescription);
+          const byQty = same.filter((p) => !used.has(p.id) && Number(p.qty || 1) === Number(c.qty || 1));
+          const atRank = same[c.rank] && !used.has(same[c.rank].id) && Number(same[c.rank].qty || 1) === Number(c.qty || 1) ? same[c.rank] : null;
+          const target = byQty.length === 1 ? byQty[0] : atRank;
           if (!target) { patchFailed = true; continue; }
           used.add(target.id);
           extra.push({ ref: c.ref, qty: target.qty || c.qty || 1, settles: target.id });

@@ -13,12 +13,21 @@ const refOf = (family, brand, digits) =>
 // Wording from the company's own reports included: "Pas en stock camion. Client prévenu, cder
 // pièce.", "Besoin ... non dispo". ("carte de commande" is a part name: the noun "commande"
 // alone does not count.)
-const TO_ORDER_RE = /\b(a |en )?commander\b|\bcommandees?\b|\ben commande\b|\bcder\b|\bprevoir\b|\bdevis\b|\ba recevoir\b|\bmanquante?s?\b|\bpas dans le (camion|vehicule|kit)\b|\bpas en stock\b|\bnon dispo(nible)?s?\b|\ben attente\b/;
+const TO_ORDER_RE = new RegExp([
+  "\\b(a |en )?commander\\b", "\\bcommandees?\\b", "\\ben commande\\b", "\\bcommande passee\\b", "\\bcde?\\b", "\\bcder\\b",
+  "\\bprevoir\\b", "\\bdevis\\b", "\\ba recevoir\\b", "\\bpas recu", "\\bon attend\\b", "\\ben attente\\b",
+  "\\bmanqu", "\\ben rupture\\b", "\\bpas dans le (camion|vehicule|kit)\\b", "\\bpas en stock\\b",
+  "\\b(non|pas|plus) dispo", "\\bindispo", "\\bje repasse\\b", "\\ba remplacer\\b",
+  "\\bout of stock\\b", "\\bto order\\b", "\\bon order\\b", "\\bnot available\\b", "\\bneed(s|ed)? to (be )?order",
+].join("|"));
 // The masculine "commandé" differs from the noun only by its accent, so it is read before folding.
 const ORDERED_RE = /(?<![a-zà-ÿ])commandée?s?(?![a-zà-ÿ])/i;
 
 const fold = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const isToOrder = (text) => TO_ORDER_RE.test(fold(text)) || ORDERED_RE.test(String(text ?? ""));
+// Positive signs that a part on this line was fitted: a parts-table row, or a "fitted" verb.
+const FITTED_RE = /\||\bqte\b|\bquantite\b|\bdesignation\b|\bpieces? (fournies?|posees?)\b|\bpose(e|es|s)?\b|\bremplace|\bchange(e|es|s)?\b|\bmonte(e|es|s)?\b|\bfourni|\binstalle|\bmis en place\b|\breplaced\b|\bfitted\b|\binstalled\b/;
+const saysFitted = (text) => FITTED_RE.test(fold(text));
 
 /** Upper case, letters and digits only: "POMPE-GLA-\n114" and "POMPE/GLA/114" both give POMPEGLA114. */
 export const compactText = (s) => String(s ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -32,23 +41,34 @@ function byRefMap(catalogue) {
   return new Map((Array.isArray(catalogue) ? catalogue : []).map((p) => [String(p.ref).toUpperCase(), p]));
 }
 
+const compactCache = new WeakMap(); // catalogue Map -> [[compact ref, ref]]
+
 /**
  * Catalogue references written in a text, each once, with the line they sit on.
- * A reference cut across two lines (a narrow table cell on a photo) is read on the joined lines.
- * @returns {{ ref: string, part: object, line: string, toOrder: boolean }[]}
+ * A reference cut across two lines (a narrow table cell on a photo) is read on the joined lines;
+ * one written without separators or with other ones ("POMPE-GLA114", "POMPE/GLA/114") is read
+ * on the line with only letters and digits kept.
+ * @returns {{ ref: string, part: object, line: string, toOrder: boolean, fitted: boolean }[]}
  */
 export function findRefsInText(text, catalogue) {
   const byRef = byRefMap(catalogue);
+  let compacts = catalogue instanceof Map ? compactCache.get(catalogue) : null;
+  if (!compacts) {
+    compacts = [...byRef.keys()].map((ref) => [compactText(ref), ref]);
+    if (catalogue instanceof Map) compactCache.set(catalogue, compacts);
+  }
   const found = [];
   const seen = new Set();
+  const add = (ref, line) => {
+    const part = byRef.get(ref);
+    if (!part || seen.has(ref)) return;
+    seen.add(ref);
+    found.push({ ref, part, line: line.trim(), toOrder: isToOrder(line), fitted: saysFitted(line) });
+  };
   const scan = (line) => {
-    for (const m of line.toUpperCase().matchAll(REF_RE)) {
-      const ref = refOf(m[1], m[2], m[3]);
-      const part = byRef.get(ref);
-      if (!part || seen.has(ref)) continue;
-      seen.add(ref);
-      found.push({ ref, part, line: line.trim(), toOrder: isToOrder(line) });
-    }
+    for (const m of line.toUpperCase().matchAll(REF_RE)) add(refOf(m[1], m[2], m[3]), line);
+    const compact = compactText(line);
+    if (compact.length >= 9) for (const [c, ref] of compacts) if (compact.includes(c)) add(ref, line);
   };
   const lines = String(text ?? "").split(/\r?\n/);
   for (const line of lines) scan(line);
@@ -144,14 +164,16 @@ export function mergePatchedParts(previous, payload, catalogue, dismiss = []) {
     const settles = entry.settles != null ? String(entry.settles) : null;
     const id = entry.id != null ? String(entry.id) : null;
     if (settles !== null || (id !== null && byId.has(id) && !byId.get(id).ref)) {
-      // A pick for a part still to confirm. Ignored when that part is already settled or gone
-      // (a repeated click), so a pick never turns into a second line.
+      // A pick for a part still to confirm. Sent again after an earlier save already settled it,
+      // it updates that same part; twice in one payload, it counts once. Never a second line,
+      // never a lost part.
       const target = byId.get(settles ?? id);
-      if (!target || target.ref || replaced.has(target.id)) continue;
+      if (!target || replaced.has(target.id)) continue;
       base = target;
     } else if (id !== null) {
       const same = byId.get(id);
-      if (same && same.ref && !replaced.has(same.id)) base = same;
+      if (same && replaced.has(same.id)) continue; // already updated by an earlier entry
+      if (same && same.ref) base = same;
     } else {
       // Older clients send only { ref, qty }: carry over the matched part with that ref.
       base = prev.find((p) => p.ref === part.ref && !replaced.has(p.id)) || null;

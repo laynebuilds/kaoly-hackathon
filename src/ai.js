@@ -526,12 +526,16 @@ export function matchParts(parts, { machine = null, pieceAttendue = null, catalo
     const fitted = written.filter((r) => !r.toOrder);
     const toOrder = written.filter((r) => r.toOrder).map((r) => r.part);
     if (fitted.length === 1) {
-      claimed.add(fitted[0].ref);
-      if (!usable || usable === fitted[0].part) {
-        if (usable) expectedUsed = true;
-        return picked(item, fitted[0].part);
+      const only = fitted[0];
+      claimed.add(only.ref);
+      if (usable === only.part) {
+        expectedUsed = true;
+        return picked(item, only.part);
       }
-      return open(item, unique([fitted[0].part, usable, ...pool]));
+      // With no planned part, it is billed only when its line says it was fitted (a parts
+      // table row, "posé", "remplacé"...). Otherwise the office confirms, that reference first.
+      if (!usable && only.fitted) return picked(item, only.part);
+      return open(item, unique([only.part, usable, ...pool]));
     }
 
     // 4. The part the planning expected wins when it is of that family.

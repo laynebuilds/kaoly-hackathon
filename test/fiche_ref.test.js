@@ -169,6 +169,40 @@ test("the company's own 'to order' wording is never billed as fitted", () => {
   }
 });
 
+test("a reference written without separators is read, on the note and in the description", () => {
+  for (const written of ["POMPE-GLA114", "POMPE/GLA/114", "POMPE.GLA.114", "POMPEGLA114"]) {
+    assert.deepEqual(findRefsInText(`Pompe de vidange remplacée, réf ${written}, essais OK.`, db.catalogue).map((r) => r.ref), ["POMPE-GLA-114"], written);
+  }
+  const c = jobContext("PLAN-2026-0073"); // planned POMPE-GLA-107
+  const opts = { machine: c.machine, pieceAttendue: c.job.pieceAttendue, catalogue: db.catalogue, noteText: "Pompe de vidange remplacée, réf POMPE-GLA114, essais OK. 1h10." };
+  // The extraction dropped the reference: it disagrees with the planned part, the office decides.
+  const [dropped] = matchParts([{ description: "pompe de vidange", qty: 1 }], opts);
+  assert.equal(dropped.ref, null);
+  assert.deepEqual(dropped.candidates.slice(0, 2).map((x) => x.ref), ["POMPE-GLA-114", "POMPE-GLA-107"]);
+  // The extraction copied it as written: billed under it.
+  assert.equal(matchParts([{ description: "POMPE-GLA114 pompe de vidange", qty: 1 }], opts)[0].ref, "POMPE-GLA-114");
+});
+
+test("with no planned part, a written reference is billed only when its line says it was fitted", () => {
+  // Fiche 3's table rows say so (covered above). Here the line says it is still to come.
+  const note = (second) => `Ventilateur évaporateur changé avec celui du camion, essais OK, 1h.\n${second}`;
+  // Said to be still to come: never billed, still offered to the office.
+  for (const second of [
+    "Le 2e ventilateur VEVAP-FRI-114 fatigue aussi, pas dispo, je repasse.",
+    "Le 2e ventilateur VEVAP-FRI-114 fatigue aussi, out of stock, need to order it.",
+  ]) {
+    const [fan] = match([{ description: "ventilateur évaporateur", qty: 1 }], note(second));
+    assert.equal(fan.ref, null, second);
+    assert.ok(fan.candidates.some((c) => c.ref === "VEVAP-FRI-114"), second);
+  }
+  // No sign either way: the office confirms, that reference first.
+  const [unclear] = match([{ description: "ventilateur évaporateur", qty: 1 }], note("Le 2e ventilateur VEVAP-FRI-114 fatigue aussi."));
+  assert.equal(unclear.ref, null);
+  assert.equal(unclear.candidates[0].ref, "VEVAP-FRI-114");
+  const [fitted] = match([{ description: "ventilateur évaporateur", qty: 1 }], "Ventilateur VEVAP-FRI-114 posé, essais OK, 1h.");
+  assert.equal(fitted.ref, "VEVAP-FRI-114");
+});
+
 test("text shaped like a reference but not in the catalogue changes nothing", () => {
   const c = jobContext("PLAN-2026-0145");
   const opts = { machine: c.machine, pieceAttendue: c.job.pieceAttendue, catalogue: db.catalogue };
@@ -210,6 +244,9 @@ test("office and technician edits keep parts still to confirm", () => {
   parts = mergePatchedParts(parts, [{ id: "P1", ref: "VEVAP-FRI-100", qty: 2 }, { ref: "FLUID-UNI-100", qty: 0.3, settles: "P2" }], db.catalogue);
   assert.deepEqual(parts.map((p) => [p.id, p.ref, p.qty]), [["P1", "VEVAP-FRI-100", 2], ["P2", "FLUID-UNI-100", 0.3]]);
   assert.equal(parts[1].description, "recharge fluide frigorigène R452A");
+  // The pick sent again by a second save before the first answer came back: the part stays, updated.
+  const resent = mergePatchedParts(parts, [{ id: "P1", ref: "VEVAP-FRI-100", qty: 2 }, { ref: "FLUID-UNI-100", qty: 0.3, settles: "P2" }], db.catalogue);
+  assert.deepEqual(resent.map((p) => [p.id, p.ref, p.qty]), [["P1", "VEVAP-FRI-100", 2], ["P2", "FLUID-UNI-100", 0.3]]);
   // The same pick sent twice (double click) never becomes a second line.
   const again = mergePatchedParts(parts, [{ id: "P1", ref: "VEVAP-FRI-100", qty: 2 }, { id: "P2", ref: "FLUID-UNI-100", qty: 0.3 }, { ref: "FLUID-UNI-100", qty: 0.3, settles: "P2" }], db.catalogue);
   assert.equal(again.length, 2);

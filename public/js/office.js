@@ -872,7 +872,8 @@ function renderEditor() {
           type: "button",
           class: "btn btn-small",
           "aria-label": `Retirer ${p.label}`,
-          onclick: () => {
+          onclick: (e) => {
+            if (e.detail > 1) return; // second click of a double click: the next row is now under the pointer
             edit.parts = edit.parts.filter((x) => x !== p);
             markDirty("parts", true);
             renderEditor();
@@ -911,7 +912,8 @@ function renderEditor() {
             {
               type: "button",
               class: `cand${c.ref === p.ref ? " cand-current" : ""}`,
-              onclick: () => {
+              onclick: (e) => {
+                if (e.detail > 1) return;
                 if (p.ref) {
                   // A matched part flagged to check: switch its reference.
                   const row = edit.parts.find((x) => (p.id && x.id === p.id) || x.ref === p.ref);
@@ -936,7 +938,8 @@ function renderEditor() {
           {
             type: "button",
             class: "btn btn-small",
-            onclick: () => {
+            onclick: (e) => {
+              if (e.detail > 1) return;
               dismissed.add(key);
               markDirty("parts", true);
               renderEditor();
@@ -1155,6 +1158,14 @@ function sameParts(a, b) {
   return key(a) === key(b);
 }
 
+// PATCH requests leave one at a time, in order, so a later save never overtakes an earlier one.
+let patchQueue = Promise.resolve();
+function enqueuePatch(send) {
+  const run = patchQueue.then(send, send);
+  patchQueue = run.catch(() => {});
+  return run;
+}
+
 async function save() {
   clearTimeout(state.saveTimer);
   state.saveTimer = null;
@@ -1189,7 +1200,7 @@ async function save() {
   state.saveError = null;
   renderSaveStatus();
   try {
-    const data = await api(subUrl(sid), { method: "PATCH", body });
+    const data = await enqueuePatch(() => api(subUrl(sid), { method: "PATCH", body }));
     state.lastWriteAt = performance.now();
     const sub = data.submission;
     if (!sub) throw new Error("Réponse du serveur incomplète. Réessayez.");
