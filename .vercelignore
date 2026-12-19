@@ -12,3 +12,7 @@
 /src/billing.js
 /src/extras.js
 /src/store.js
+/voice-notes
+/src/translate.js
+/src/score.js
+/src/i18n-memory.json
