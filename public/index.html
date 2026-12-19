@@ -1,21 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brévane 2.0</title>
+<title>Parle, c'est facturé | Brévane Froid &amp; Cuisine</title>
 <style>
+  * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fff; color: #000;
          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
-  main { padding: 24px; max-width: 560px; }
-  h1 { font-size: 40px; margin: 0 0 12px; letter-spacing: -0.5px; }
-  p { font-size: 18px; line-height: 1.5; margin: 0; }
+  main { padding: 32px 24px; width: 100%; max-width: 720px; }
+  .brand { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #555; margin: 0 0 12px; }
+  h1 { font-size: clamp(38px, 8vw, 64px); line-height: 1.02; margin: 0 0 16px; letter-spacing: -0.02em; }
+  p.lead { font-size: 19px; line-height: 1.5; margin: 0 0 32px; color: #222; max-width: 34em; }
+  .grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+  a.card { display: block; border: 1px solid #000; border-radius: 12px; padding: 22px; color: inherit; text-decoration: none; }
+  a.card.primary { background: #000; color: #fff; }
+  a.card strong { display: block; font-size: 22px; margin-bottom: 6px; }
+  a.card span { font-size: 15px; line-height: 1.45; opacity: 0.8; }
+  ol { margin: 36px 0 0; padding-left: 20px; font-size: 16px; line-height: 1.7; color: #333; }
+  footer { margin-top: 36px; font-size: 13px; color: #666; line-height: 1.5; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Brévane 2.0</h1>
-  <p>Kaoly Hackathon, Paris, 19 December 2026. Build in progress.</p>
+  <p class="brand">Brévane Froid &amp; Cuisine</p>
+  <h1>Parle, c'est facturé.</h1>
+  <p class="lead">Le technicien dicte ce qu'il a fait. Les règles du tarif et des contrats calculent la bonne facture, la demande de garantie et les offres à proposer. Le bureau valide en un geste.</p>
+  <div class="grid">
+    <a class="card primary" href="/tech.html"><strong>Écran technicien</strong><span>Sur téléphone : choisir l'intervention, parler, envoyer.</span></a>
+    <a class="card" href="/office.html"><strong>Écran bureau</strong><span>Sur ordinateur : vérifier, corriger, approuver, exporter.</span></a>
+  </div>
+  <ol>
+    <li>Le technicien parle, écrit ou photographie sa fiche papier.</li>
+    <li>L'IA transcrit et structure la note. Les montants sont calculés par des règles écrites en code, à partir des exports Paris et Lyon.</li>
+    <li>Le bureau approuve : la facture part dans le fichier d'import Sage / EBP.</li>
+  </ol>
+  <footer>Démonstration sur données fictives. Aucun message n'est envoyé : chaque envoi s'arrête à un écran, un journal ou un fichier.</footer>
 </main>
 </body>
 </html>

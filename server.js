@@ -1,0 +1,398 @@
+// "Parle, c'est facturé" : one small server.
+// Voice or text note -> extraction (AI) -> billing rules (plain code) -> office approval.
+import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { store } from "./src/store.js";
+import { euro, frDate, round2 } from "./src/csv.js";
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const startedAt = new Date().toISOString();
+
+// Feature modules load independently so one broken module never takes the site down.
+const mods = {};
+const modErrors = {};
+for (const name of ["data", "billing", "ai", "extras"]) {
+  try {
+    mods[name] = await import(`./src/${name}.js`);
+  } catch (err) {
+    mods[name] = null;
+    modErrors[name] = String(err?.message || err);
+    console.error(`[boot] module ${name} unavailable: ${modErrors[name]}`);
+  }
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function need(name) {
+  if (!mods[name]) throw new HttpError(503, `Module ${name} indisponible pour le moment.`);
+  return mods[name];
+}
+
+// Wraps an async handler so every failure becomes a French JSON error.
+const h = (fn) => async (req, res) => {
+  try {
+    await fn(req, res);
+  } catch (err) {
+    const status = err.status || (/(cl[ée]|key|api)/i.test(String(err.message)) && /manqu|missing/i.test(String(err.message)) ? 503 : 500);
+    if (status >= 500) console.error(`[error] ${req.method} ${req.path}: ${err.stack || err}`);
+    res.status(status).json({ error: err.message || "Erreur interne." });
+  }
+};
+
+function lookups() {
+  const { db } = need("data");
+  return {
+    catalogue: db.catalogue,
+    warrantyMonths: db.warrantyMonths,
+    warrantyExcludedFamilies: db.warrantyExcludedFamilies || [],
+    today: today(),
+  };
+}
+
+function machineLabel(machine) {
+  if (!machine) return null;
+  return [machine.type, machine.marque, machine.modele].filter(Boolean).join(" ");
+}
+
+function billingInput(extraction) {
+  return {
+    parts: (extraction.parts || []).filter((p) => p.ref).map((p) => ({ ref: p.ref, qty: p.qty || 1 })),
+    durationMin: extraction.durationMin ?? null,
+    leakCheck: Boolean(extraction.leakCheck),
+    resultat: extraction.resultat ?? null,
+    quoteNeeded: Boolean(extraction.quoteNeeded),
+  };
+}
+
+function smsPreview(ctx, draft) {
+  const who = ctx.client?.nom || ctx.job.clientNom || "votre établissement";
+  return `Brévane Froid & Cuisine : intervention terminée chez ${who} le ${frDate(ctx.job.date)}. Montant ${euro(draft.totalTtc)} TTC (${euro(draft.totalHt)} HT). Répondez OK pour confirmer la facture.`;
+}
+
+function computeFor(ctx, extraction) {
+  const { computeDraft } = need("billing");
+  const draft = computeDraft(ctx, billingInput(extraction), lookups());
+  draft.audit = null;
+  return draft;
+}
+
+// Turns the technician's words into structured data, then prices it with the rules.
+async function analyse(jobId, text) {
+  const { jobContext, db } = need("data");
+  const ai = need("ai");
+  const ctx = jobContext(jobId);
+  if (!ctx) throw new HttpError(404, `Intervention ${jobId} introuvable.`);
+  const clean = String(text || "").trim();
+  if (!clean) throw new HttpError(400, "La note est vide.");
+  const hint = {
+    machine: ctx.machine ? { type: ctx.machine.type, marque: ctx.machine.marque, modele: ctx.machine.modele } : null,
+    pieceAttendue: ctx.job.pieceAttendue || null,
+    jobType: ctx.job.type,
+  };
+  const raw = await ai.extractNote(clean, hint);
+  const parts = ai.matchParts(raw.parts || [], {
+    machine: ctx.machine,
+    pieceAttendue: ctx.job.pieceAttendue || null,
+    catalogue: db.catalogue,
+  });
+  const extraction = {
+    parts,
+    durationMin: raw.durationMin ?? null,
+    resultat: raw.resultat ?? null,
+    remarks: raw.remarks || "",
+    quoteNeeded: Boolean(raw.quoteNeeded),
+    leakCheck: Boolean(raw.leakCheck),
+    returnNeeded: Boolean(raw.returnNeeded),
+    uncertain: raw.uncertain || [],
+  };
+  const draft = computeFor(ctx, extraction);
+  return { ctx, extraction, draft, text: clean };
+}
+
+// Drafts the offer texts for the sales flags in the background; the office screen polls and shows them when ready.
+function draftOffers(submission) {
+  const ai = mods.ai;
+  if (!ai?.draftText) return;
+  const ctx = submission.context;
+  const base = {
+    client: ctx.client?.nom || ctx.job.clientNom,
+    ville: ctx.client?.ville || null,
+    agence: ctx.job.agence,
+    equipement: machineLabel(ctx.machine),
+    dateIntervention: frDate(ctx.job.date),
+  };
+  const kinds = { no_contract: "contract_offer", fgas_due: "fgas_offer", r404a: "replacement_quote" };
+  const titles = { no_contract: "Proposition de contrat", fgas_due: "Contrôle d'étanchéité", r404a: "Remplacement (fluide R404A)" };
+  for (const flag of submission.draft.flags || []) {
+    const kind = kinds[flag.code];
+    if (!kind || submission.offers.some((o) => o.code === flag.code)) continue;
+    ai.draftText({ kind, facts: { ...base, constat: flag.detail, montantHt: flag.amountHt ?? null, situationContrat: ctx.coverage.reason, fluide: ctx.machine?.fluide || null, chargeKg: ctx.machine?.chargeKg ?? null, dernierControle: ctx.machine?.dernierControle ? frDate(ctx.machine.dernierControle) : null } })
+      .then((text) => {
+        if (!submission.offers.some((o) => o.code === flag.code)) submission.offers.push({ code: flag.code, title: titles[flag.code], text });
+      })
+      .catch((err) => console.error(`[offers] ${flag.code}: ${err.message}`));
+  }
+}
+
+const app = express();
+app.disable("x-powered-by");
+app.use(express.json({ limit: "2mb" }));
+
+app.get("/health", (req, res) => {
+  const stats = mods.data?.db?.stats || null;
+  res.json({
+    ok: true,
+    startedAt,
+    modules: Object.fromEntries(Object.keys(mods).map((k) => [k, Boolean(mods[k])])),
+    moduleErrors: modErrors,
+    data: stats,
+    keys: { anthropic: Boolean(process.env.ANTHROPIC_API_KEY), stt: Boolean(process.env.ELEVENLABS_API_KEY) },
+  });
+});
+
+// ---- Technician side -------------------------------------------------------
+
+app.get("/api/jobs", h((req, res) => {
+  const { listPlannedJobs, db } = need("data");
+  const submitted = store.submittedJobIds();
+  const all = listPlannedJobs();
+  const dates = [...new Set(all.map((j) => j.date))].sort();
+  const techs = [...new Set(all.map((j) => j.technicien).filter(Boolean))].sort();
+  const jobs = all
+    .filter((j) => (!req.query.date || j.date === req.query.date) && (!req.query.tech || j.technicien === req.query.tech))
+    .map((j) => ({
+      id: j.id,
+      date: j.date,
+      creneau: j.creneau,
+      agence: j.agence,
+      region: j.region,
+      clientNom: j.clientNom,
+      type: j.type,
+      isReturn: j.isReturn,
+      priorite: j.priorite,
+      technicien: j.technicien,
+      machineLabel: machineLabel(db.machines.get(j.equipementId || j.machineId || "")) || null,
+      pieceAttendue: j.pieceAttendue || null,
+      notes: j.notes || null,
+      submitted: submitted.has(j.id),
+    }))
+    .sort((a, b) => `${a.date} ${a.creneau}`.localeCompare(`${b.date} ${b.creneau}`));
+  res.json({ dates, techs, jobs });
+}));
+
+app.get("/api/jobs/:id", h((req, res) => {
+  const ctx = need("data").jobContext(req.params.id);
+  if (!ctx) throw new HttpError(404, `Intervention ${req.params.id} introuvable.`);
+  res.json({ context: ctx });
+}));
+
+app.post("/api/transcribe", express.raw({ type: () => true, limit: "25mb" }), h(async (req, res) => {
+  if (!Buffer.isBuffer(req.body) || !req.body.length) throw new HttpError(400, "Aucun enregistrement reçu.");
+  const mime = (req.headers["content-type"] || "audio/webm").split(";")[0];
+  const { text } = await need("ai").transcribe(req.body, mime);
+  res.json({ text });
+}));
+
+app.post("/api/ocr", express.raw({ type: () => true, limit: "15mb" }), h(async (req, res) => {
+  if (!Buffer.isBuffer(req.body) || !req.body.length) throw new HttpError(400, "Aucune photo reçue.");
+  const mime = (req.headers["content-type"] || "image/jpeg").split(";")[0];
+  const { text } = await need("ai").ocrSheet(req.body, mime);
+  res.json({ text });
+}));
+
+app.post("/api/jobs/:id/preview", h(async (req, res) => {
+  const { extraction, draft } = await analyse(req.params.id, req.body?.text);
+  res.json({ extraction, draft });
+}));
+
+app.post("/api/jobs/:id/submit", h(async (req, res) => {
+  const { ctx, extraction, draft, text } = await analyse(req.params.id, req.body?.text);
+  const submission = store.addSubmission({
+    jobId: ctx.job.id,
+    source: ["voice", "text", "photo"].includes(req.body?.source) ? req.body.source : "text",
+    text,
+    status: "pending",
+    approvedAt: null,
+    replay: false,
+    context: ctx,
+    extraction,
+    draft,
+    offers: [],
+    sms: smsPreview(ctx, draft),
+  });
+  draftOffers(submission);
+  res.json({ submission });
+}));
+
+// ---- Office side -----------------------------------------------------------
+
+app.get("/api/queue", h((req, res) => {
+  res.json({ submissions: store.listSubmissions(), counter: store.counter() });
+}));
+
+function getSubmission(sid) {
+  const s = store.submissions.get(sid);
+  if (!s) throw new HttpError(404, "Dossier introuvable.");
+  return s;
+}
+
+app.get("/api/submissions/:sid", h((req, res) => {
+  res.json({ submission: getSubmission(req.params.sid) });
+}));
+
+app.patch("/api/submissions/:sid", h((req, res) => {
+  const s = getSubmission(req.params.sid);
+  if (s.status === "approved") throw new HttpError(409, "Dossier déjà approuvé : il n'est plus modifiable.");
+  const { db } = need("data");
+  const body = req.body || {};
+  if (body.durationMin !== undefined) {
+    const n = body.durationMin === null || body.durationMin === "" ? null : Number(body.durationMin);
+    if (n !== null && (!Number.isFinite(n) || n < 0 || n > 1440)) throw new HttpError(400, "Durée invalide.");
+    s.extraction.durationMin = n;
+    s.extraction.uncertain = (s.extraction.uncertain || []).filter((f) => !/dur/i.test(f));
+  }
+  if (Array.isArray(body.parts)) {
+    s.extraction.parts = body.parts.map((p) => {
+      const part = db.catalogue.get(String(p.ref || ""));
+      if (!part) throw new HttpError(400, `Référence inconnue : ${p.ref}`);
+      const qty = Math.max(1, Math.round(Number(p.qty) || 1));
+      const previous = (s.extraction.parts || []).find((x) => x.ref === part.ref);
+      return { description: previous?.description || part.libelle, qty, ref: part.ref, libelle: part.libelle, prixVenteHt: part.prixVenteHt, toConfirm: false, candidates: [] };
+    });
+  }
+  if (body.leakCheck !== undefined) s.extraction.leakCheck = Boolean(body.leakCheck);
+  const audit = s.draft?.audit;
+  s.draft = computeFor(s.context, s.extraction);
+  if (audit) s.draft.audit = need("billing").auditInvoice(s.context, s.draft, audit.invoicedHt);
+  s.sms = smsPreview(s.context, s.draft);
+  draftOffers(s);
+  res.json({ submission: s });
+}));
+
+app.post("/api/submissions/:sid/approve", h((req, res) => {
+  const s = getSubmission(req.params.sid);
+  if (s.status !== "approved") {
+    s.status = "approved";
+    s.approvedAt = new Date().toISOString();
+  }
+  res.json({ submission: s, counter: store.counter() });
+}));
+
+// Re-runs the rules on a job from the history and compares with what was really invoiced.
+app.post("/api/replay/:interventionId", h((req, res) => {
+  const { jobContext } = need("data");
+  const { auditInvoice } = need("billing");
+  const ctx = jobContext(req.params.interventionId);
+  if (!ctx || ctx.job.source !== "history") throw new HttpError(404, `Intervention passée ${req.params.interventionId} introuvable.`);
+  const rec = ctx.job.recorded || {};
+  const { db } = need("data");
+  const parts = (rec.parts || []).map((p) => {
+    const part = db.catalogue.get(p.ref);
+    return { description: part?.libelle || p.ref, qty: p.qty || 1, ref: part ? p.ref : null, libelle: part?.libelle || null, prixVenteHt: part?.prixVenteHt ?? null, toConfirm: !part, candidates: [] };
+  });
+  const extraction = {
+    parts,
+    durationMin: rec.durationMin ?? null,
+    resultat: rec.resultat ?? null,
+    remarks: rec.compteRendu || "",
+    quoteNeeded: rec.resultat === "devis_a_faire",
+    leakCheck: ctx.job.type === "controle_fluide",
+    returnNeeded: rec.resultat === "piece_a_commander",
+    uncertain: [],
+  };
+  const draft = computeFor(ctx, extraction);
+  const invoicedHt = round2((ctx.invoices || []).reduce((sum, inv) => sum + (inv.montantHt || 0), 0));
+  draft.audit = auditInvoice(ctx, draft, invoicedHt);
+  if (draft.audit?.flag && !draft.flags.some((f) => f.code === "over_billing")) draft.flags.unshift(draft.audit.flag);
+  const submission = store.addSubmission({
+    jobId: ctx.job.id,
+    source: "text",
+    text: rec.compteRendu || "",
+    status: "pending",
+    approvedAt: null,
+    replay: true,
+    context: ctx,
+    extraction,
+    draft,
+    offers: [],
+    sms: smsPreview(ctx, draft),
+  });
+  res.json({ submission });
+}));
+
+const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+app.get("/api/catalogue", h((req, res) => {
+  const { db } = need("data");
+  const words = fold(req.query.q).split(/\s+/).filter(Boolean);
+  const marque = fold(req.query.marque);
+  const out = [];
+  for (const p of db.catalogue.values()) {
+    const hay = fold(`${p.ref} ${p.libelle} ${p.famille} ${p.marque}`);
+    if (!words.every((w) => hay.includes(w))) continue;
+    out.push(p);
+  }
+  out.sort((a, b) => Number(fold(b.marque) === marque) - Number(fold(a.marque) === marque) || a.ref.localeCompare(b.ref));
+  res.json({ parts: out.slice(0, 30).map((p) => ({ ref: p.ref, libelle: p.libelle, famille: p.famille, marque: p.marque, prixVenteHt: p.prixVenteHt })) });
+}));
+
+// Import file for the accounting tools: one row per invoice line, French number format.
+app.get("/api/export.csv", h((req, res) => {
+  const num = (n) => Number(n || 0).toFixed(2).replace(".", ",");
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const header = ["numero_piece", "date", "code_client", "client", "ref_bon", "agence", "technicien", "nature", "reference", "libelle", "quantite", "pu_ht", "total_ht", "tva", "total_ttc", "regle"];
+  const rows = [header.join(";")];
+  let n = 0;
+  for (const s of store.listSubmissions().reverse()) {
+    if (s.status !== "approved" || s.replay) continue;
+    n += 1;
+    const piece = `PCF-${s.context.job.date.replace(/-/g, "")}-${String(n).padStart(4, "0")}`;
+    for (const line of s.draft.lines) {
+      if (!line.billed) continue;
+      const tva = round2(line.totalHt * 0.2);
+      rows.push([piece, frDate(s.context.job.date), s.context.job.clientRef, s.context.client?.nom || s.context.job.clientNom, s.jobId, s.context.job.agence, s.context.job.technicien, line.kind, line.ref || "", line.label, num(line.qty), num(line.unitHt), num(line.totalHt), num(tva), num(line.totalHt + tva), line.rule].map(cell).join(";"));
+    }
+  }
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="export_sage_ebp_${today()}.csv"`);
+  res.send(`﻿${rows.join("\r\n")}\r\n`);
+}));
+
+app.get("/api/outbox", h((req, res) => {
+  res.json({ entries: store.outbox.list() });
+}));
+
+// ---- Renewals, quotes, late payments ---------------------------------------
+
+if (mods.extras?.createExtrasRouter) {
+  const lazyDraft = (args) => need("ai").draftText(args);
+  app.use("/api", mods.extras.createExtrasRouter({
+    draftText: lazyDraft,
+    outbox: store.outbox,
+    now: today,
+    getQuoteNeeded: () => store.listSubmissions()
+      .filter((s) => (s.draft?.flags || []).some((f) => f.code === "quote_needed" || f.code === "r404a"))
+      .map((s) => ({
+        submissionId: s.id,
+        jobId: s.jobId,
+        clientNom: s.context.client?.nom || s.context.job.clientNom,
+        region: s.context.job.region,
+        machine: s.context.machine ? { type: s.context.machine.type, marque: s.context.machine.marque, modele: s.context.machine.modele } : null,
+        remarks: s.extraction.remarks || s.text,
+      })),
+  }));
+}
+
+app.use("/api", (req, res) => res.status(404).json({ error: "Adresse inconnue." }));
+app.use(express.static(path.join(ROOT, "public"), { extensions: ["html"] }));
+
+const port = Number(process.env.PORT) || 3000;
+app.listen(port, "0.0.0.0", () => console.log(`Parle, c'est facturé : http://localhost:${port}`));

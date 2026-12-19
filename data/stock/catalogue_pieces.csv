@@ -1,0 +1,572 @@
+ref,libelle,famille,marque,prix_achat_ht,prix_vente_ht
+COMP-POL-100,Compresseur hermétique Polarys 100,COMP,Polarys,487.72,1005.38
+COMP-POL-107,Compresseur hermétique Polarys 107,COMP,Polarys,317.23,753.16
+COMP-POL-114,Compresseur hermétique Polarys 114,COMP,Polarys,310.57,648.02
+COMP-POL-121,Compresseur hermétique Polarys 121,COMP,Polarys,304.34,634.99
+COMP-FRI-100,Compresseur hermétique Frigonord 100,COMP,Frigonord,292.43,597.14
+COMP-FRI-107,Compresseur hermétique Frigonord 107,COMP,Frigonord,490.63,1083.85
+COMP-FRI-114,Compresseur hermétique Frigonord 114,COMP,Frigonord,371.44,769.82
+COMP-FRI-121,Compresseur hermétique Frigonord 121,COMP,Frigonord,442.05,937.48
+COMP-FRI-128,Compresseur hermétique Frigonord 128,COMP,Frigonord,338.5,816.9
+COMP-FRI-135,Compresseur hermétique Frigonord 135,COMP,Frigonord,325.03,833.65
+COMP-FRI-142,Compresseur hermétique Frigonord 142,COMP,Frigonord,448.52,1085.64
+COMP-FRI-149,Compresseur hermétique Frigonord 149,COMP,Frigonord,462.93,933.38
+COMP-GLA-100,Compresseur hermétique Glacéo 100,COMP,Glacéo,502.3,1019.48
+COMP-GLA-107,Compresseur hermétique Glacéo 107,COMP,Glacéo,417.8,886.19
+COMP-GLA-114,Compresseur hermétique Glacéo 114,COMP,Glacéo,399.3,792.22
+COMP-GLA-121,Compresseur hermétique Glacéo 121,COMP,Glacéo,345.68,837.87
+COMP-GLA-128,Compresseur hermétique Glacéo 128,COMP,Glacéo,391.06,804.55
+COMP-THE-100,Compresseur hermétique Thermaline 100,COMP,Thermaline,507.31,1120.49
+COMP-THE-107,Compresseur hermétique Thermaline 107,COMP,Thermaline,458.59,1092.37
+COMP-THE-114,Compresseur hermétique Thermaline 114,COMP,Thermaline,427.41,872.61
+COMP-THE-121,Compresseur hermétique Thermaline 121,COMP,Thermaline,407.08,798.65
+COMP-INO-100,Compresseur hermétique Inoxa 100,COMP,Inoxa,296.81,625.39
+COMP-INO-107,Compresseur hermétique Inoxa 107,COMP,Inoxa,497.37,1009.26
+COMP-INO-114,Compresseur hermétique Inoxa 114,COMP,Inoxa,470.0,1060.42
+COMP-INO-121,Compresseur hermétique Inoxa 121,COMP,Inoxa,364.55,926.79
+COMP-KAL-100,Compresseur hermétique Kalda 100,COMP,Kalda,446.47,1158.52
+COMP-KAL-107,Compresseur hermétique Kalda 107,COMP,Kalda,414.0,885.23
+COMP-KAL-114,Compresseur hermétique Kalda 114,COMP,Kalda,360.87,718.11
+COMP-KAL-121,Compresseur hermétique Kalda 121,COMP,Kalda,462.27,1183.1
+COMP-KAL-128,Compresseur hermétique Kalda 128,COMP,Kalda,323.74,687.51
+COMP-KAL-135,Compresseur hermétique Kalda 135,COMP,Kalda,488.95,1021.21
+COMP-KAL-142,Compresseur hermétique Kalda 142,COMP,Kalda,489.47,1199.32
+COMP-KAL-149,Compresseur hermétique Kalda 149,COMP,Kalda,348.95,708.06
+COMP-KAL-156,Compresseur hermétique Kalda 156,COMP,Kalda,495.47,1059.22
+COMP-VUL-100,Compresseur hermétique Vulcane 100,COMP,Vulcane,444.96,967.16
+COMP-VUL-107,Compresseur hermétique Vulcane 107,COMP,Vulcane,489.45,1094.8
+COMP-VUL-114,Compresseur hermétique Vulcane 114,COMP,Vulcane,288.83,554.98
+COMP-VUL-121,Compresseur hermétique Vulcane 121,COMP,Vulcane,452.35,870.78
+COMP-VUL-128,Compresseur hermétique Vulcane 128,COMP,Vulcane,330.54,728.43
+COMP-VUL-135,Compresseur hermétique Vulcane 135,COMP,Vulcane,343.23,787.58
+COMP-VUL-142,Compresseur hermétique Vulcane 142,COMP,Vulcane,432.98,1058.52
+VEVAP-POL-100,Ventilateur évaporateur EC Polarys 100,VEVAP,Polarys,123.69,315.04
+VEVAP-POL-107,Ventilateur évaporateur EC Polarys 107,VEVAP,Polarys,127.05,311.82
+VEVAP-POL-114,Ventilateur évaporateur EC Polarys 114,VEVAP,Polarys,119.15,296.53
+VEVAP-POL-121,Ventilateur évaporateur EC Polarys 121,VEVAP,Polarys,85.77,215.38
+VEVAP-POL-128,Ventilateur évaporateur EC Polarys 128,VEVAP,Polarys,124.28,314.18
+VEVAP-POL-135,Ventilateur évaporateur EC Polarys 135,VEVAP,Polarys,115.87,250.88
+VEVAP-FRI-100,Ventilateur évaporateur EC Frigonord 100,VEVAP,Frigonord,125.74,299.12
+VEVAP-FRI-107,Ventilateur évaporateur EC Frigonord 107,VEVAP,Frigonord,124.38,295.53
+VEVAP-FRI-114,Ventilateur évaporateur EC Frigonord 114,VEVAP,Frigonord,123.91,262.51
+VEVAP-FRI-121,Ventilateur évaporateur EC Frigonord 121,VEVAP,Frigonord,126.11,316.06
+VEVAP-FRI-128,Ventilateur évaporateur EC Frigonord 128,VEVAP,Frigonord,118.4,285.03
+VEVAP-GLA-100,Ventilateur évaporateur EC Glacéo 100,VEVAP,Glacéo,109.26,248.53
+VEVAP-GLA-107,Ventilateur évaporateur EC Glacéo 107,VEVAP,Glacéo,94.8,236.03
+VEVAP-GLA-114,Ventilateur évaporateur EC Glacéo 114,VEVAP,Glacéo,114.87,233.25
+VEVAP-GLA-121,Ventilateur évaporateur EC Glacéo 121,VEVAP,Glacéo,86.64,211.66
+VEVAP-GLA-128,Ventilateur évaporateur EC Glacéo 128,VEVAP,Glacéo,128.06,302.37
+VEVAP-GLA-135,Ventilateur évaporateur EC Glacéo 135,VEVAP,Glacéo,95.46,198.56
+VEVAP-GLA-142,Ventilateur évaporateur EC Glacéo 142,VEVAP,Glacéo,102.42,243.72
+VEVAP-GLA-149,Ventilateur évaporateur EC Glacéo 149,VEVAP,Glacéo,79.34,184.43
+VEVAP-GLA-156,Ventilateur évaporateur EC Glacéo 156,VEVAP,Glacéo,120.93,260.41
+VEVAP-THE-100,Ventilateur évaporateur EC Thermaline 100,VEVAP,Thermaline,97.95,203.82
+VEVAP-THE-107,Ventilateur évaporateur EC Thermaline 107,VEVAP,Thermaline,107.36,241.55
+VEVAP-THE-114,Ventilateur évaporateur EC Thermaline 114,VEVAP,Thermaline,117.43,243.61
+VEVAP-INO-100,Ventilateur évaporateur EC Inoxa 100,VEVAP,Inoxa,124.75,302.96
+VEVAP-INO-107,Ventilateur évaporateur EC Inoxa 107,VEVAP,Inoxa,117.42,239.81
+VEVAP-INO-114,Ventilateur évaporateur EC Inoxa 114,VEVAP,Inoxa,118.77,302.93
+VEVAP-INO-121,Ventilateur évaporateur EC Inoxa 121,VEVAP,Inoxa,126.71,304.31
+VEVAP-KAL-100,Ventilateur évaporateur EC Kalda 100,VEVAP,Kalda,118.7,304.23
+VEVAP-KAL-107,Ventilateur évaporateur EC Kalda 107,VEVAP,Kalda,98.67,210.69
+VEVAP-KAL-114,Ventilateur évaporateur EC Kalda 114,VEVAP,Kalda,110.74,270.17
+VEVAP-KAL-121,Ventilateur évaporateur EC Kalda 121,VEVAP,Kalda,105.28,232.61
+VEVAP-KAL-128,Ventilateur évaporateur EC Kalda 128,VEVAP,Kalda,91.59,216.6
+VEVAP-VUL-100,Ventilateur évaporateur EC Vulcane 100,VEVAP,Vulcane,82.28,186.47
+VEVAP-VUL-107,Ventilateur évaporateur EC Vulcane 107,VEVAP,Vulcane,83.65,200.1
+VEVAP-VUL-114,Ventilateur évaporateur EC Vulcane 114,VEVAP,Vulcane,100.91,261.1
+VEVAP-VUL-121,Ventilateur évaporateur EC Vulcane 121,VEVAP,Vulcane,103.63,201.15
+VEVAP-VUL-128,Ventilateur évaporateur EC Vulcane 128,VEVAP,Vulcane,79.21,168.61
+VEVAP-VUL-135,Ventilateur évaporateur EC Vulcane 135,VEVAP,Vulcane,116.67,273.64
+VCOND-POL-100,Ventilateur condenseur Polarys 100,VCOND,Polarys,77.11,165.66
+VCOND-POL-107,Ventilateur condenseur Polarys 107,VCOND,Polarys,87.66,202.78
+VCOND-POL-114,Ventilateur condenseur Polarys 114,VCOND,Polarys,62.5,159.62
+VCOND-POL-121,Ventilateur condenseur Polarys 121,VCOND,Polarys,58.28,112.54
+VCOND-FRI-100,Ventilateur condenseur Frigonord 100,VCOND,Frigonord,60.8,138.04
+VCOND-FRI-107,Ventilateur condenseur Frigonord 107,VCOND,Frigonord,56.84,142.66
+VCOND-FRI-114,Ventilateur condenseur Frigonord 114,VCOND,Frigonord,64.35,137.06
+VCOND-FRI-121,Ventilateur condenseur Frigonord 121,VCOND,Frigonord,54.36,133.85
+VCOND-FRI-128,Ventilateur condenseur Frigonord 128,VCOND,Frigonord,87.97,172.17
+VCOND-FRI-135,Ventilateur condenseur Frigonord 135,VCOND,Frigonord,91.35,225.41
+VCOND-FRI-142,Ventilateur condenseur Frigonord 142,VCOND,Frigonord,72.72,149.95
+VCOND-FRI-149,Ventilateur condenseur Frigonord 149,VCOND,Frigonord,69.37,168.46
+VCOND-GLA-100,Ventilateur condenseur Glacéo 100,VCOND,Glacéo,55.53,127.5
+VCOND-GLA-107,Ventilateur condenseur Glacéo 107,VCOND,Glacéo,74.38,187.79
+VCOND-GLA-114,Ventilateur condenseur Glacéo 114,VCOND,Glacéo,88.81,190.44
+VCOND-GLA-121,Ventilateur condenseur Glacéo 121,VCOND,Glacéo,57.13,131.87
+VCOND-GLA-128,Ventilateur condenseur Glacéo 128,VCOND,Glacéo,90.92,192.61
+VCOND-THE-100,Ventilateur condenseur Thermaline 100,VCOND,Thermaline,65.96,128.48
+VCOND-THE-107,Ventilateur condenseur Thermaline 107,VCOND,Thermaline,54.01,127.34
+VCOND-THE-114,Ventilateur condenseur Thermaline 114,VCOND,Thermaline,68.69,156.67
+VCOND-THE-121,Ventilateur condenseur Thermaline 121,VCOND,Thermaline,79.31,151.81
+VCOND-THE-128,Ventilateur condenseur Thermaline 128,VCOND,Thermaline,55.95,131.79
+VCOND-THE-135,Ventilateur condenseur Thermaline 135,VCOND,Thermaline,58.76,140.0
+VCOND-THE-142,Ventilateur condenseur Thermaline 142,VCOND,Thermaline,78.31,170.58
+VCOND-INO-100,Ventilateur condenseur Inoxa 100,VCOND,Inoxa,86.82,199.98
+VCOND-INO-107,Ventilateur condenseur Inoxa 107,VCOND,Inoxa,88.41,217.47
+VCOND-INO-114,Ventilateur condenseur Inoxa 114,VCOND,Inoxa,54.16,136.36
+VCOND-INO-121,Ventilateur condenseur Inoxa 121,VCOND,Inoxa,82.86,211.26
+VCOND-INO-128,Ventilateur condenseur Inoxa 128,VCOND,Inoxa,87.32,190.14
+VCOND-KAL-100,Ventilateur condenseur Kalda 100,VCOND,Kalda,86.76,181.51
+VCOND-KAL-107,Ventilateur condenseur Kalda 107,VCOND,Kalda,61.72,135.33
+VCOND-KAL-114,Ventilateur condenseur Kalda 114,VCOND,Kalda,60.95,131.99
+VCOND-KAL-121,Ventilateur condenseur Kalda 121,VCOND,Kalda,64.04,135.53
+VCOND-KAL-128,Ventilateur condenseur Kalda 128,VCOND,Kalda,90.56,218.13
+VCOND-VUL-100,Ventilateur condenseur Vulcane 100,VCOND,Vulcane,54.31,135.56
+VCOND-VUL-107,Ventilateur condenseur Vulcane 107,VCOND,Vulcane,91.61,226.76
+VCOND-VUL-114,Ventilateur condenseur Vulcane 114,VCOND,Vulcane,88.07,209.13
+VCOND-VUL-121,Ventilateur condenseur Vulcane 121,VCOND,Vulcane,73.05,178.72
+VCOND-VUL-128,Ventilateur condenseur Vulcane 128,VCOND,Vulcane,61.43,158.53
+REGUL-POL-100,Régulateur électronique / carte de commande Polarys 100,REGUL,Polarys,135.4,273.41
+REGUL-POL-107,Régulateur électronique / carte de commande Polarys 107,REGUL,Polarys,114.4,244.32
+REGUL-POL-114,Régulateur électronique / carte de commande Polarys 114,REGUL,Polarys,152.86,309.78
+REGUL-POL-121,Régulateur électronique / carte de commande Polarys 121,REGUL,Polarys,141.27,295.79
+REGUL-POL-128,Régulateur électronique / carte de commande Polarys 128,REGUL,Polarys,177.3,439.17
+REGUL-FRI-100,Régulateur électronique / carte de commande Frigonord 100,REGUL,Frigonord,131.85,273.46
+REGUL-FRI-107,Régulateur électronique / carte de commande Frigonord 107,REGUL,Frigonord,152.53,363.01
+REGUL-FRI-114,Régulateur électronique / carte de commande Frigonord 114,REGUL,Frigonord,107.88,279.13
+REGUL-FRI-121,Régulateur électronique / carte de commande Frigonord 121,REGUL,Frigonord,115.1,260.49
+REGUL-FRI-128,Régulateur électronique / carte de commande Frigonord 128,REGUL,Frigonord,142.87,297.49
+REGUL-FRI-135,Régulateur électronique / carte de commande Frigonord 135,REGUL,Frigonord,107.16,272.72
+REGUL-GLA-100,Régulateur électronique / carte de commande Glacéo 100,REGUL,Glacéo,183.44,357.59
+REGUL-GLA-107,Régulateur électronique / carte de commande Glacéo 107,REGUL,Glacéo,175.98,381.78
+REGUL-GLA-114,Régulateur électronique / carte de commande Glacéo 114,REGUL,Glacéo,184.94,473.31
+REGUL-GLA-121,Régulateur électronique / carte de commande Glacéo 121,REGUL,Glacéo,116.37,240.97
+REGUL-THE-100,Régulateur électronique / carte de commande Thermaline 100,REGUL,Thermaline,169.34,371.86
+REGUL-THE-107,Régulateur électronique / carte de commande Thermaline 107,REGUL,Thermaline,142.43,323.17
+REGUL-THE-114,Régulateur électronique / carte de commande Thermaline 114,REGUL,Thermaline,108.96,209.16
+REGUL-THE-121,Régulateur électronique / carte de commande Thermaline 121,REGUL,Thermaline,175.77,341.63
+REGUL-THE-128,Régulateur électronique / carte de commande Thermaline 128,REGUL,Thermaline,185.44,468.25
+REGUL-INO-100,Régulateur électronique / carte de commande Inoxa 100,REGUL,Inoxa,179.24,355.65
+REGUL-INO-107,Régulateur électronique / carte de commande Inoxa 107,REGUL,Inoxa,175.7,389.11
+REGUL-INO-114,Régulateur électronique / carte de commande Inoxa 114,REGUL,Inoxa,187.26,394.85
+REGUL-KAL-100,Régulateur électronique / carte de commande Kalda 100,REGUL,Kalda,132.58,271.22
+REGUL-KAL-107,Régulateur électronique / carte de commande Kalda 107,REGUL,Kalda,161.42,352.98
+REGUL-KAL-114,Régulateur électronique / carte de commande Kalda 114,REGUL,Kalda,171.91,431.2
+REGUL-VUL-100,Régulateur électronique / carte de commande Vulcane 100,REGUL,Vulcane,171.61,362.63
+REGUL-VUL-107,Régulateur électronique / carte de commande Vulcane 107,REGUL,Vulcane,188.31,481.25
+REGUL-VUL-114,Régulateur électronique / carte de commande Vulcane 114,REGUL,Vulcane,119.11,266.23
+REGUL-VUL-121,Régulateur électronique / carte de commande Vulcane 121,REGUL,Vulcane,148.71,334.34
+REGUL-VUL-128,Régulateur électronique / carte de commande Vulcane 128,REGUL,Vulcane,168.29,344.7
+REGUL-VUL-135,Régulateur électronique / carte de commande Vulcane 135,REGUL,Vulcane,131.85,262.46
+REGUL-VUL-142,Régulateur électronique / carte de commande Vulcane 142,REGUL,Vulcane,113.03,252.97
+REGUL-VUL-149,Régulateur électronique / carte de commande Vulcane 149,REGUL,Vulcane,188.92,436.81
+REGUL-VUL-156,Régulateur électronique / carte de commande Vulcane 156,REGUL,Vulcane,148.89,362.55
+SONDE-UNI-100,Sonde de température NTC ,SONDE,,6.43,15.39
+SONDE-UNI-107,Sonde de température NTC ,SONDE,,6.24,13.51
+SONDE-UNI-114,Sonde de température NTC ,SONDE,,6.8,14.57
+SONDE-UNI-121,Sonde de température NTC ,SONDE,,8.56,22.09
+SONDE-UNI-128,Sonde de température NTC ,SONDE,,6.43,14.29
+THERM-UNI-100,Thermostat mécanique universel ,THERM,,28.73,62.38
+THERM-UNI-107,Thermostat mécanique universel ,THERM,,28.53,67.2
+THERM-UNI-114,Thermostat mécanique universel ,THERM,,29.38,70.96
+THERM-UNI-121,Thermostat mécanique universel ,THERM,,21.1,52.55
+THERM-UNI-128,Thermostat mécanique universel ,THERM,,19.81,47.07
+THERM-UNI-135,Thermostat mécanique universel ,THERM,,24.83,48.58
+THERM-UNI-142,Thermostat mécanique universel ,THERM,,26.36,61.52
+JOINT-UNI-100,Joint de porte magnétique ,JOINT,,13.66,33.42
+JOINT-UNI-107,Joint de porte magnétique ,JOINT,,23.08,44.05
+JOINT-UNI-114,Joint de porte magnétique ,JOINT,,20.9,46.24
+JOINT-UNI-121,Joint de porte magnétique ,JOINT,,20.97,46.81
+JOINT-UNI-128,Joint de porte magnétique ,JOINT,,16.21,39.83
+JOINT-UNI-135,Joint de porte magnétique ,JOINT,,20.09,40.11
+JOINT-UNI-142,Joint de porte magnétique ,JOINT,,23.05,55.81
+JOINT-UNI-149,Joint de porte magnétique ,JOINT,,18.16,43.3
+JOINT-UNI-156,Joint de porte magnétique ,JOINT,,16.9,38.05
+JOINT-UNI-163,Joint de porte magnétique ,JOINT,,17.01,34.06
+JOINT-UNI-170,Joint de porte magnétique ,JOINT,,21.33,52.12
+RESIS-POL-100,Résistance de dégivrage Polarys 100,RESIS,Polarys,27.14,56.18
+RESIS-POL-107,Résistance de dégivrage Polarys 107,RESIS,Polarys,28.91,63.72
+RESIS-POL-114,Résistance de dégivrage Polarys 114,RESIS,Polarys,29.36,72.82
+RESIS-POL-121,Résistance de dégivrage Polarys 121,RESIS,Polarys,35.11,89.87
+RESIS-POL-128,Résistance de dégivrage Polarys 128,RESIS,Polarys,29.84,63.24
+RESIS-POL-135,Résistance de dégivrage Polarys 135,RESIS,Polarys,33.06,66.77
+RESIS-POL-142,Résistance de dégivrage Polarys 142,RESIS,Polarys,31.69,71.48
+RESIS-POL-149,Résistance de dégivrage Polarys 149,RESIS,Polarys,33.27,80.27
+RESIS-FRI-100,Résistance de dégivrage Frigonord 100,RESIS,Frigonord,27.23,67.93
+RESIS-FRI-107,Résistance de dégivrage Frigonord 107,RESIS,Frigonord,30.65,63.89
+RESIS-FRI-114,Résistance de dégivrage Frigonord 114,RESIS,Frigonord,30.9,74.41
+RESIS-GLA-100,Résistance de dégivrage Glacéo 100,RESIS,Glacéo,23.61,49.33
+RESIS-GLA-107,Résistance de dégivrage Glacéo 107,RESIS,Glacéo,40.48,102.88
+RESIS-GLA-114,Résistance de dégivrage Glacéo 114,RESIS,Glacéo,31.35,73.02
+RESIS-GLA-121,Résistance de dégivrage Glacéo 121,RESIS,Glacéo,28.75,63.74
+RESIS-GLA-128,Résistance de dégivrage Glacéo 128,RESIS,Glacéo,39.05,95.97
+RESIS-GLA-135,Résistance de dégivrage Glacéo 135,RESIS,Glacéo,30.78,71.18
+RESIS-THE-100,Résistance de dégivrage Thermaline 100,RESIS,Thermaline,24.04,59.25
+RESIS-THE-107,Résistance de dégivrage Thermaline 107,RESIS,Thermaline,39.96,103.47
+RESIS-THE-114,Résistance de dégivrage Thermaline 114,RESIS,Thermaline,33.36,71.35
+RESIS-THE-121,Résistance de dégivrage Thermaline 121,RESIS,Thermaline,24.58,49.29
+RESIS-THE-128,Résistance de dégivrage Thermaline 128,RESIS,Thermaline,37.68,79.72
+RESIS-THE-135,Résistance de dégivrage Thermaline 135,RESIS,Thermaline,26.84,51.19
+RESIS-THE-142,Résistance de dégivrage Thermaline 142,RESIS,Thermaline,27.96,67.71
+RESIS-INO-100,Résistance de dégivrage Inoxa 100,RESIS,Inoxa,31.17,63.4
+RESIS-INO-107,Résistance de dégivrage Inoxa 107,RESIS,Inoxa,29.79,77.21
+RESIS-INO-114,Résistance de dégivrage Inoxa 114,RESIS,Inoxa,37.06,80.85
+RESIS-INO-121,Résistance de dégivrage Inoxa 121,RESIS,Inoxa,33.32,65.71
+RESIS-INO-128,Résistance de dégivrage Inoxa 128,RESIS,Inoxa,29.24,69.68
+RESIS-INO-135,Résistance de dégivrage Inoxa 135,RESIS,Inoxa,24.0,54.57
+RESIS-INO-142,Résistance de dégivrage Inoxa 142,RESIS,Inoxa,30.75,73.84
+RESIS-INO-149,Résistance de dégivrage Inoxa 149,RESIS,Inoxa,24.58,56.44
+RESIS-KAL-100,Résistance de dégivrage Kalda 100,RESIS,Kalda,28.24,58.61
+RESIS-KAL-107,Résistance de dégivrage Kalda 107,RESIS,Kalda,33.05,67.82
+RESIS-KAL-114,Résistance de dégivrage Kalda 114,RESIS,Kalda,27.28,64.42
+RESIS-KAL-121,Résistance de dégivrage Kalda 121,RESIS,Kalda,39.87,95.21
+RESIS-KAL-128,Résistance de dégivrage Kalda 128,RESIS,Kalda,34.56,85.27
+RESIS-KAL-135,Résistance de dégivrage Kalda 135,RESIS,Kalda,29.51,76.25
+RESIS-VUL-100,Résistance de dégivrage Vulcane 100,RESIS,Vulcane,28.65,66.31
+RESIS-VUL-107,Résistance de dégivrage Vulcane 107,RESIS,Vulcane,23.18,56.35
+RESIS-VUL-114,Résistance de dégivrage Vulcane 114,RESIS,Vulcane,29.62,60.48
+RESIS-VUL-121,Résistance de dégivrage Vulcane 121,RESIS,Vulcane,34.57,74.45
+RESIS-VUL-128,Résistance de dégivrage Vulcane 128,RESIS,Vulcane,26.93,56.93
+DETEN-POL-100,Détendeur thermostatique Polarys 100,DETEN,Polarys,51.9,124.07
+DETEN-POL-107,Détendeur thermostatique Polarys 107,DETEN,Polarys,44.08,95.55
+DETEN-POL-114,Détendeur thermostatique Polarys 114,DETEN,Polarys,51.3,114.83
+DETEN-POL-121,Détendeur thermostatique Polarys 121,DETEN,Polarys,55.31,133.68
+DETEN-FRI-100,Détendeur thermostatique Frigonord 100,DETEN,Frigonord,62.21,127.97
+DETEN-FRI-107,Détendeur thermostatique Frigonord 107,DETEN,Frigonord,55.78,117.58
+DETEN-FRI-114,Détendeur thermostatique Frigonord 114,DETEN,Frigonord,49.33,111.68
+DETEN-FRI-121,Détendeur thermostatique Frigonord 121,DETEN,Frigonord,60.09,124.05
+DETEN-FRI-128,Détendeur thermostatique Frigonord 128,DETEN,Frigonord,48.22,119.85
+DETEN-FRI-135,Détendeur thermostatique Frigonord 135,DETEN,Frigonord,46.15,109.81
+DETEN-FRI-142,Détendeur thermostatique Frigonord 142,DETEN,Frigonord,72.8,156.72
+DETEN-GLA-100,Détendeur thermostatique Glacéo 100,DETEN,Glacéo,48.02,122.46
+DETEN-GLA-107,Détendeur thermostatique Glacéo 107,DETEN,Glacéo,54.08,131.82
+DETEN-GLA-114,Détendeur thermostatique Glacéo 114,DETEN,Glacéo,64.02,155.4
+DETEN-GLA-121,Détendeur thermostatique Glacéo 121,DETEN,Glacéo,70.41,161.94
+DETEN-GLA-128,Détendeur thermostatique Glacéo 128,DETEN,Glacéo,61.48,134.82
+DETEN-THE-100,Détendeur thermostatique Thermaline 100,DETEN,Thermaline,48.24,116.5
+DETEN-THE-107,Détendeur thermostatique Thermaline 107,DETEN,Thermaline,63.22,144.88
+DETEN-THE-114,Détendeur thermostatique Thermaline 114,DETEN,Thermaline,53.68,110.0
+DETEN-THE-121,Détendeur thermostatique Thermaline 121,DETEN,Thermaline,53.69,137.38
+DETEN-THE-128,Détendeur thermostatique Thermaline 128,DETEN,Thermaline,44.06,98.03
+DETEN-THE-135,Détendeur thermostatique Thermaline 135,DETEN,Thermaline,52.77,132.98
+DETEN-INO-100,Détendeur thermostatique Inoxa 100,DETEN,Inoxa,58.34,114.29
+DETEN-INO-107,Détendeur thermostatique Inoxa 107,DETEN,Inoxa,60.56,134.38
+DETEN-INO-114,Détendeur thermostatique Inoxa 114,DETEN,Inoxa,51.39,115.59
+DETEN-KAL-100,Détendeur thermostatique Kalda 100,DETEN,Kalda,49.0,120.03
+DETEN-KAL-107,Détendeur thermostatique Kalda 107,DETEN,Kalda,70.92,167.24
+DETEN-KAL-114,Détendeur thermostatique Kalda 114,DETEN,Kalda,71.94,143.84
+DETEN-KAL-121,Détendeur thermostatique Kalda 121,DETEN,Kalda,67.29,156.3
+DETEN-KAL-128,Détendeur thermostatique Kalda 128,DETEN,Kalda,59.99,129.63
+DETEN-KAL-135,Détendeur thermostatique Kalda 135,DETEN,Kalda,73.59,140.12
+DETEN-VUL-100,Détendeur thermostatique Vulcane 100,DETEN,Vulcane,52.65,123.5
+DETEN-VUL-107,Détendeur thermostatique Vulcane 107,DETEN,Vulcane,61.76,155.67
+DETEN-VUL-114,Détendeur thermostatique Vulcane 114,DETEN,Vulcane,41.33,103.89
+DETEN-VUL-121,Détendeur thermostatique Vulcane 121,DETEN,Vulcane,73.85,167.59
+DETEN-VUL-128,Détendeur thermostatique Vulcane 128,DETEN,Vulcane,64.19,133.33
+DETEN-VUL-135,Détendeur thermostatique Vulcane 135,DETEN,Vulcane,64.66,167.9
+DETEN-VUL-142,Détendeur thermostatique Vulcane 142,DETEN,Vulcane,64.48,127.28
+DETEN-VUL-149,Détendeur thermostatique Vulcane 149,DETEN,Vulcane,68.78,175.61
+DETEN-VUL-156,Détendeur thermostatique Vulcane 156,DETEN,Vulcane,60.43,155.43
+FILTR-UNI-100,Filtre déshydrateur ,FILTR,,9.38,23.33
+FILTR-UNI-107,Filtre déshydrateur ,FILTR,,9.23,20.33
+FILTR-UNI-114,Filtre déshydrateur ,FILTR,,8.09,17.21
+FILTR-UNI-121,Filtre déshydrateur ,FILTR,,7.05,16.96
+FILTR-UNI-128,Filtre déshydrateur ,FILTR,,7.63,15.76
+FILTR-UNI-135,Filtre déshydrateur ,FILTR,,9.41,19.02
+FILTR-UNI-142,Filtre déshydrateur ,FILTR,,10.46,20.45
+FILTR-UNI-149,Filtre déshydrateur ,FILTR,,7.37,14.43
+FILTR-UNI-156,Filtre déshydrateur ,FILTR,,8.87,19.59
+FILTR-UNI-163,Filtre déshydrateur ,FILTR,,11.1,23.86
+FILTR-UNI-170,Filtre déshydrateur ,FILTR,,7.67,15.97
+FILTR-UNI-177,Filtre déshydrateur ,FILTR,,10.54,25.14
+FLUID-UNI-100,Recharge fluide frigorigène (kg) ,FLUID,,38.19,86.62
+FLUID-UNI-107,Recharge fluide frigorigène (kg) ,FLUID,,26.6,56.47
+FLUID-UNI-114,Recharge fluide frigorigène (kg) ,FLUID,,36.21,87.88
+FLUID-UNI-121,Recharge fluide frigorigène (kg) ,FLUID,,31.11,78.18
+FLUID-UNI-128,Recharge fluide frigorigène (kg) ,FLUID,,44.05,101.42
+FLUID-UNI-135,Recharge fluide frigorigène (kg) ,FLUID,,40.99,82.49
+FLUID-UNI-142,Recharge fluide frigorigène (kg) ,FLUID,,38.01,88.79
+FLUID-UNI-149,Recharge fluide frigorigène (kg) ,FLUID,,31.15,70.55
+FLUID-UNI-156,Recharge fluide frigorigène (kg) ,FLUID,,42.07,100.32
+FLUID-UNI-163,Recharge fluide frigorigène (kg) ,FLUID,,44.73,105.2
+FLUID-UNI-170,Recharge fluide frigorigène (kg) ,FLUID,,42.42,103.18
+FLUID-UNI-177,Recharge fluide frigorigène (kg) ,FLUID,,37.18,89.56
+POMPE-POL-100,Pompe de vidange Polarys 100,POMPE,Polarys,53.91,112.09
+POMPE-POL-107,Pompe de vidange Polarys 107,POMPE,Polarys,38.82,75.94
+POMPE-POL-114,Pompe de vidange Polarys 114,POMPE,Polarys,56.61,111.14
+POMPE-POL-121,Pompe de vidange Polarys 121,POMPE,Polarys,56.32,135.03
+POMPE-POL-128,Pompe de vidange Polarys 128,POMPE,Polarys,52.48,112.38
+POMPE-POL-135,Pompe de vidange Polarys 135,POMPE,Polarys,47.24,113.13
+POMPE-FRI-100,Pompe de vidange Frigonord 100,POMPE,Frigonord,41.37,97.56
+POMPE-FRI-107,Pompe de vidange Frigonord 107,POMPE,Frigonord,34.74,72.44
+POMPE-FRI-114,Pompe de vidange Frigonord 114,POMPE,Frigonord,50.19,121.71
+POMPE-FRI-121,Pompe de vidange Frigonord 121,POMPE,Frigonord,54.02,108.25
+POMPE-FRI-128,Pompe de vidange Frigonord 128,POMPE,Frigonord,45.81,90.03
+POMPE-FRI-135,Pompe de vidange Frigonord 135,POMPE,Frigonord,46.46,95.34
+POMPE-FRI-142,Pompe de vidange Frigonord 142,POMPE,Frigonord,52.4,126.34
+POMPE-FRI-149,Pompe de vidange Frigonord 149,POMPE,Frigonord,43.84,91.41
+POMPE-GLA-100,Pompe de vidange Glacéo 100,POMPE,Glacéo,40.89,78.01
+POMPE-GLA-107,Pompe de vidange Glacéo 107,POMPE,Glacéo,55.97,134.48
+POMPE-GLA-114,Pompe de vidange Glacéo 114,POMPE,Glacéo,36.78,94.96
+POMPE-GLA-121,Pompe de vidange Glacéo 121,POMPE,Glacéo,44.41,88.44
+POMPE-GLA-128,Pompe de vidange Glacéo 128,POMPE,Glacéo,48.09,118.46
+POMPE-THE-100,Pompe de vidange Thermaline 100,POMPE,Thermaline,38.61,99.75
+POMPE-THE-107,Pompe de vidange Thermaline 107,POMPE,Thermaline,40.56,92.95
+POMPE-THE-114,Pompe de vidange Thermaline 114,POMPE,Thermaline,42.53,106.09
+POMPE-INO-100,Pompe de vidange Inoxa 100,POMPE,Inoxa,56.82,114.44
+POMPE-INO-107,Pompe de vidange Inoxa 107,POMPE,Inoxa,40.1,103.9
+POMPE-INO-114,Pompe de vidange Inoxa 114,POMPE,Inoxa,37.83,91.06
+POMPE-INO-121,Pompe de vidange Inoxa 121,POMPE,Inoxa,55.89,115.71
+POMPE-INO-128,Pompe de vidange Inoxa 128,POMPE,Inoxa,56.02,111.95
+POMPE-INO-135,Pompe de vidange Inoxa 135,POMPE,Inoxa,54.49,129.23
+POMPE-INO-142,Pompe de vidange Inoxa 142,POMPE,Inoxa,36.54,92.44
+POMPE-INO-149,Pompe de vidange Inoxa 149,POMPE,Inoxa,53.98,135.28
+POMPE-INO-156,Pompe de vidange Inoxa 156,POMPE,Inoxa,51.49,129.99
+POMPE-KAL-100,Pompe de vidange Kalda 100,POMPE,Kalda,49.56,116.94
+POMPE-KAL-107,Pompe de vidange Kalda 107,POMPE,Kalda,53.88,113.58
+POMPE-KAL-114,Pompe de vidange Kalda 114,POMPE,Kalda,47.42,104.54
+POMPE-KAL-121,Pompe de vidange Kalda 121,POMPE,Kalda,40.37,80.65
+POMPE-KAL-128,Pompe de vidange Kalda 128,POMPE,Kalda,48.22,111.26
+POMPE-KAL-135,Pompe de vidange Kalda 135,POMPE,Kalda,37.07,71.87
+POMPE-KAL-142,Pompe de vidange Kalda 142,POMPE,Kalda,57.76,127.6
+POMPE-VUL-100,Pompe de vidange Vulcane 100,POMPE,Vulcane,34.77,69.0
+POMPE-VUL-107,Pompe de vidange Vulcane 107,POMPE,Vulcane,58.37,126.01
+POMPE-VUL-114,Pompe de vidange Vulcane 114,POMPE,Vulcane,35.6,81.82
+POMPE-VUL-121,Pompe de vidange Vulcane 121,POMPE,Vulcane,47.25,111.81
+POMPE-VUL-128,Pompe de vidange Vulcane 128,POMPE,Vulcane,44.75,96.34
+POMPE-VUL-135,Pompe de vidange Vulcane 135,POMPE,Vulcane,52.29,115.55
+POMPE-VUL-142,Pompe de vidange Vulcane 142,POMPE,Vulcane,48.23,111.08
+ELECV-POL-100,Électrovanne d'arrivée d'eau Polarys 100,ELECV,Polarys,23.15,53.26
+ELECV-POL-107,Électrovanne d'arrivée d'eau Polarys 107,ELECV,Polarys,21.59,55.78
+ELECV-POL-114,Électrovanne d'arrivée d'eau Polarys 114,ELECV,Polarys,27.91,58.76
+ELECV-POL-121,Électrovanne d'arrivée d'eau Polarys 121,ELECV,Polarys,20.39,47.62
+ELECV-POL-128,Électrovanne d'arrivée d'eau Polarys 128,ELECV,Polarys,23.32,52.7
+ELECV-POL-135,Électrovanne d'arrivée d'eau Polarys 135,ELECV,Polarys,24.29,50.96
+ELECV-POL-142,Électrovanne d'arrivée d'eau Polarys 142,ELECV,Polarys,33.5,80.28
+ELECV-POL-149,Électrovanne d'arrivée d'eau Polarys 149,ELECV,Polarys,24.63,56.82
+ELECV-FRI-100,Électrovanne d'arrivée d'eau Frigonord 100,ELECV,Frigonord,32.96,82.44
+ELECV-FRI-107,Électrovanne d'arrivée d'eau Frigonord 107,ELECV,Frigonord,22.76,47.25
+ELECV-FRI-114,Électrovanne d'arrivée d'eau Frigonord 114,ELECV,Frigonord,24.31,59.53
+ELECV-FRI-121,Électrovanne d'arrivée d'eau Frigonord 121,ELECV,Frigonord,33.39,73.31
+ELECV-FRI-128,Électrovanne d'arrivée d'eau Frigonord 128,ELECV,Frigonord,31.11,73.77
+ELECV-FRI-135,Électrovanne d'arrivée d'eau Frigonord 135,ELECV,Frigonord,26.04,63.28
+ELECV-GLA-100,Électrovanne d'arrivée d'eau Glacéo 100,ELECV,Glacéo,26.67,55.26
+ELECV-GLA-107,Électrovanne d'arrivée d'eau Glacéo 107,ELECV,Glacéo,19.21,41.47
+ELECV-GLA-114,Électrovanne d'arrivée d'eau Glacéo 114,ELECV,Glacéo,28.18,66.19
+ELECV-GLA-121,Électrovanne d'arrivée d'eau Glacéo 121,ELECV,Glacéo,30.45,75.31
+ELECV-GLA-128,Électrovanne d'arrivée d'eau Glacéo 128,ELECV,Glacéo,27.4,61.19
+ELECV-GLA-135,Électrovanne d'arrivée d'eau Glacéo 135,ELECV,Glacéo,33.73,86.92
+ELECV-THE-100,Électrovanne d'arrivée d'eau Thermaline 100,ELECV,Thermaline,20.86,41.27
+ELECV-THE-107,Électrovanne d'arrivée d'eau Thermaline 107,ELECV,Thermaline,24.6,58.73
+ELECV-THE-114,Électrovanne d'arrivée d'eau Thermaline 114,ELECV,Thermaline,27.1,53.37
+ELECV-THE-121,Électrovanne d'arrivée d'eau Thermaline 121,ELECV,Thermaline,26.31,59.49
+ELECV-THE-128,Électrovanne d'arrivée d'eau Thermaline 128,ELECV,Thermaline,24.93,48.6
+ELECV-THE-135,Électrovanne d'arrivée d'eau Thermaline 135,ELECV,Thermaline,23.2,57.71
+ELECV-THE-142,Électrovanne d'arrivée d'eau Thermaline 142,ELECV,Thermaline,29.11,64.74
+ELECV-THE-149,Électrovanne d'arrivée d'eau Thermaline 149,ELECV,Thermaline,24.33,52.16
+ELECV-INO-100,Électrovanne d'arrivée d'eau Inoxa 100,ELECV,Inoxa,27.07,53.34
+ELECV-INO-107,Électrovanne d'arrivée d'eau Inoxa 107,ELECV,Inoxa,33.34,68.34
+ELECV-INO-114,Électrovanne d'arrivée d'eau Inoxa 114,ELECV,Inoxa,22.78,53.9
+ELECV-KAL-100,Électrovanne d'arrivée d'eau Kalda 100,ELECV,Kalda,23.27,53.38
+ELECV-KAL-107,Électrovanne d'arrivée d'eau Kalda 107,ELECV,Kalda,26.03,65.09
+ELECV-KAL-114,Électrovanne d'arrivée d'eau Kalda 114,ELECV,Kalda,22.5,54.4
+ELECV-KAL-121,Électrovanne d'arrivée d'eau Kalda 121,ELECV,Kalda,26.67,63.6
+ELECV-KAL-128,Électrovanne d'arrivée d'eau Kalda 128,ELECV,Kalda,24.08,54.05
+ELECV-VUL-100,Électrovanne d'arrivée d'eau Vulcane 100,ELECV,Vulcane,29.91,74.95
+ELECV-VUL-107,Électrovanne d'arrivée d'eau Vulcane 107,ELECV,Vulcane,30.26,77.65
+ELECV-VUL-114,Électrovanne d'arrivée d'eau Vulcane 114,ELECV,Vulcane,22.79,57.83
+ELECV-VUL-121,Électrovanne d'arrivée d'eau Vulcane 121,ELECV,Vulcane,25.19,48.87
+ELECV-VUL-128,Électrovanne d'arrivée d'eau Vulcane 128,ELECV,Vulcane,20.79,46.54
+ELECV-VUL-135,Électrovanne d'arrivée d'eau Vulcane 135,ELECV,Vulcane,21.03,53.34
+ELECV-VUL-142,Électrovanne d'arrivée d'eau Vulcane 142,ELECV,Vulcane,26.16,64.65
+ELECV-VUL-149,Électrovanne d'arrivée d'eau Vulcane 149,ELECV,Vulcane,21.86,45.29
+ELECV-VUL-156,Électrovanne d'arrivée d'eau Vulcane 156,ELECV,Vulcane,26.33,52.83
+CONTA-UNI-100,Contacteur / relais ,CONTA,,14.94,34.11
+CONTA-UNI-107,Contacteur / relais ,CONTA,,9.25,23.69
+CONTA-UNI-114,Contacteur / relais ,CONTA,,9.57,20.51
+CONTA-UNI-121,Contacteur / relais ,CONTA,,9.37,20.8
+CONTA-UNI-128,Contacteur / relais ,CONTA,,10.1,20.97
+CONTA-UNI-135,Contacteur / relais ,CONTA,,11.85,27.99
+CONTA-UNI-142,Contacteur / relais ,CONTA,,12.96,30.78
+CONTA-UNI-149,Contacteur / relais ,CONTA,,13.37,29.9
+CONTA-UNI-156,Contacteur / relais ,CONTA,,15.41,32.05
+CONTA-UNI-163,Contacteur / relais ,CONTA,,12.49,32.01
+CONDO-UNI-100,Condensateur de démarrage ,CONDO,,7.21,15.04
+CONDO-UNI-107,Condensateur de démarrage ,CONDO,,5.85,14.54
+CONDO-UNI-114,Condensateur de démarrage ,CONDO,,4.83,11.13
+CONDO-UNI-121,Condensateur de démarrage ,CONDO,,6.48,15.31
+CONDO-UNI-128,Condensateur de démarrage ,CONDO,,6.69,14.96
+CONDO-UNI-135,Condensateur de démarrage ,CONDO,,4.98,11.21
+CONDO-UNI-142,Condensateur de démarrage ,CONDO,,4.57,9.79
+BRAS-POL-100,Bras de lavage / rinçage Polarys 100,BRAS,Polarys,33.19,64.68
+BRAS-POL-107,Bras de lavage / rinçage Polarys 107,BRAS,Polarys,33.02,76.4
+BRAS-POL-114,Bras de lavage / rinçage Polarys 114,BRAS,Polarys,33.89,69.83
+BRAS-POL-121,Bras de lavage / rinçage Polarys 121,BRAS,Polarys,35.61,73.99
+BRAS-POL-128,Bras de lavage / rinçage Polarys 128,BRAS,Polarys,31.85,69.89
+BRAS-FRI-100,Bras de lavage / rinçage Frigonord 100,BRAS,Frigonord,38.05,73.93
+BRAS-FRI-107,Bras de lavage / rinçage Frigonord 107,BRAS,Frigonord,39.29,99.63
+BRAS-FRI-114,Bras de lavage / rinçage Frigonord 114,BRAS,Frigonord,24.4,51.5
+BRAS-FRI-121,Bras de lavage / rinçage Frigonord 121,BRAS,Frigonord,38.35,84.69
+BRAS-FRI-128,Bras de lavage / rinçage Frigonord 128,BRAS,Frigonord,26.91,58.58
+BRAS-FRI-135,Bras de lavage / rinçage Frigonord 135,BRAS,Frigonord,37.7,90.75
+BRAS-FRI-142,Bras de lavage / rinçage Frigonord 142,BRAS,Frigonord,26.82,68.87
+BRAS-GLA-100,Bras de lavage / rinçage Glacéo 100,BRAS,Glacéo,32.22,79.98
+BRAS-GLA-107,Bras de lavage / rinçage Glacéo 107,BRAS,Glacéo,23.71,58.95
+BRAS-GLA-114,Bras de lavage / rinçage Glacéo 114,BRAS,Glacéo,34.45,78.29
+BRAS-GLA-121,Bras de lavage / rinçage Glacéo 121,BRAS,Glacéo,37.07,72.23
+BRAS-GLA-128,Bras de lavage / rinçage Glacéo 128,BRAS,Glacéo,33.33,78.19
+BRAS-GLA-135,Bras de lavage / rinçage Glacéo 135,BRAS,Glacéo,28.31,67.19
+BRAS-THE-100,Bras de lavage / rinçage Thermaline 100,BRAS,Thermaline,35.85,78.73
+BRAS-THE-107,Bras de lavage / rinçage Thermaline 107,BRAS,Thermaline,23.91,58.34
+BRAS-THE-114,Bras de lavage / rinçage Thermaline 114,BRAS,Thermaline,23.73,51.61
+BRAS-THE-121,Bras de lavage / rinçage Thermaline 121,BRAS,Thermaline,28.77,56.15
+BRAS-THE-128,Bras de lavage / rinçage Thermaline 128,BRAS,Thermaline,27.46,61.0
+BRAS-THE-135,Bras de lavage / rinçage Thermaline 135,BRAS,Thermaline,28.96,55.72
+BRAS-THE-142,Bras de lavage / rinçage Thermaline 142,BRAS,Thermaline,32.22,69.33
+BRAS-THE-149,Bras de lavage / rinçage Thermaline 149,BRAS,Thermaline,29.0,70.86
+BRAS-THE-156,Bras de lavage / rinçage Thermaline 156,BRAS,Thermaline,37.72,90.12
+BRAS-INO-100,Bras de lavage / rinçage Inoxa 100,BRAS,Inoxa,40.11,102.1
+BRAS-INO-107,Bras de lavage / rinçage Inoxa 107,BRAS,Inoxa,32.96,77.49
+BRAS-INO-114,Bras de lavage / rinçage Inoxa 114,BRAS,Inoxa,33.25,64.92
+BRAS-INO-121,Bras de lavage / rinçage Inoxa 121,BRAS,Inoxa,39.92,78.59
+BRAS-INO-128,Bras de lavage / rinçage Inoxa 128,BRAS,Inoxa,36.85,94.61
+BRAS-INO-135,Bras de lavage / rinçage Inoxa 135,BRAS,Inoxa,39.57,77.51
+BRAS-KAL-100,Bras de lavage / rinçage Kalda 100,BRAS,Kalda,30.19,63.72
+BRAS-KAL-107,Bras de lavage / rinçage Kalda 107,BRAS,Kalda,27.43,66.64
+BRAS-KAL-114,Bras de lavage / rinçage Kalda 114,BRAS,Kalda,26.15,54.2
+BRAS-KAL-121,Bras de lavage / rinçage Kalda 121,BRAS,Kalda,22.66,51.99
+BRAS-VUL-100,Bras de lavage / rinçage Vulcane 100,BRAS,Vulcane,32.28,77.38
+BRAS-VUL-107,Bras de lavage / rinçage Vulcane 107,BRAS,Vulcane,35.78,70.0
+BRAS-VUL-114,Bras de lavage / rinçage Vulcane 114,BRAS,Vulcane,24.59,54.7
+BRAS-VUL-121,Bras de lavage / rinçage Vulcane 121,BRAS,Vulcane,32.01,80.02
+SURCH-POL-100,Surchauffeur / chaudière Polarys 100,SURCH,Polarys,142.48,353.29
+SURCH-POL-107,Surchauffeur / chaudière Polarys 107,SURCH,Polarys,119.58,299.08
+SURCH-POL-114,Surchauffeur / chaudière Polarys 114,SURCH,Polarys,141.32,341.93
+SURCH-POL-121,Surchauffeur / chaudière Polarys 121,SURCH,Polarys,118.36,274.68
+SURCH-POL-128,Surchauffeur / chaudière Polarys 128,SURCH,Polarys,120.88,302.33
+SURCH-POL-135,Surchauffeur / chaudière Polarys 135,SURCH,Polarys,123.63,274.05
+SURCH-POL-142,Surchauffeur / chaudière Polarys 142,SURCH,Polarys,134.23,285.64
+SURCH-FRI-100,Surchauffeur / chaudière Frigonord 100,SURCH,Frigonord,155.81,319.28
+SURCH-FRI-107,Surchauffeur / chaudière Frigonord 107,SURCH,Frigonord,153.75,355.46
+SURCH-FRI-114,Surchauffeur / chaudière Frigonord 114,SURCH,Frigonord,132.91,304.04
+SURCH-FRI-121,Surchauffeur / chaudière Frigonord 121,SURCH,Frigonord,143.7,351.06
+SURCH-FRI-128,Surchauffeur / chaudière Frigonord 128,SURCH,Frigonord,125.05,298.6
+SURCH-FRI-135,Surchauffeur / chaudière Frigonord 135,SURCH,Frigonord,119.93,294.68
+SURCH-FRI-142,Surchauffeur / chaudière Frigonord 142,SURCH,Frigonord,99.74,226.2
+SURCH-GLA-100,Surchauffeur / chaudière Glacéo 100,SURCH,Glacéo,118.25,286.13
+SURCH-GLA-107,Surchauffeur / chaudière Glacéo 107,SURCH,Glacéo,96.38,220.88
+SURCH-GLA-114,Surchauffeur / chaudière Glacéo 114,SURCH,Glacéo,126.22,271.29
+SURCH-GLA-121,Surchauffeur / chaudière Glacéo 121,SURCH,Glacéo,98.4,188.53
+SURCH-GLA-128,Surchauffeur / chaudière Glacéo 128,SURCH,Glacéo,104.89,232.56
+SURCH-GLA-135,Surchauffeur / chaudière Glacéo 135,SURCH,Glacéo,143.15,291.08
+SURCH-GLA-142,Surchauffeur / chaudière Glacéo 142,SURCH,Glacéo,148.73,358.07
+SURCH-THE-100,Surchauffeur / chaudière Thermaline 100,SURCH,Thermaline,129.42,263.91
+SURCH-THE-107,Surchauffeur / chaudière Thermaline 107,SURCH,Thermaline,108.34,271.26
+SURCH-THE-114,Surchauffeur / chaudière Thermaline 114,SURCH,Thermaline,134.69,327.08
+SURCH-THE-121,Surchauffeur / chaudière Thermaline 121,SURCH,Thermaline,134.02,333.76
+SURCH-THE-128,Surchauffeur / chaudière Thermaline 128,SURCH,Thermaline,127.56,289.49
+SURCH-THE-135,Surchauffeur / chaudière Thermaline 135,SURCH,Thermaline,116.69,253.4
+SURCH-THE-142,Surchauffeur / chaudière Thermaline 142,SURCH,Thermaline,101.97,200.9
+SURCH-THE-149,Surchauffeur / chaudière Thermaline 149,SURCH,Thermaline,159.85,338.52
+SURCH-THE-156,Surchauffeur / chaudière Thermaline 156,SURCH,Thermaline,139.37,307.87
+SURCH-INO-100,Surchauffeur / chaudière Inoxa 100,SURCH,Inoxa,127.28,300.85
+SURCH-INO-107,Surchauffeur / chaudière Inoxa 107,SURCH,Inoxa,130.93,266.43
+SURCH-INO-114,Surchauffeur / chaudière Inoxa 114,SURCH,Inoxa,92.32,224.79
+SURCH-INO-121,Surchauffeur / chaudière Inoxa 121,SURCH,Inoxa,138.92,274.32
+SURCH-INO-128,Surchauffeur / chaudière Inoxa 128,SURCH,Inoxa,152.53,350.36
+SURCH-INO-135,Surchauffeur / chaudière Inoxa 135,SURCH,Inoxa,116.93,235.22
+SURCH-INO-142,Surchauffeur / chaudière Inoxa 142,SURCH,Inoxa,153.45,327.88
+SURCH-INO-149,Surchauffeur / chaudière Inoxa 149,SURCH,Inoxa,124.61,267.36
+SURCH-INO-156,Surchauffeur / chaudière Inoxa 156,SURCH,Inoxa,140.07,273.41
+SURCH-KAL-100,Surchauffeur / chaudière Kalda 100,SURCH,Kalda,130.52,265.07
+SURCH-KAL-107,Surchauffeur / chaudière Kalda 107,SURCH,Kalda,115.17,278.98
+SURCH-KAL-114,Surchauffeur / chaudière Kalda 114,SURCH,Kalda,121.13,259.81
+SURCH-KAL-121,Surchauffeur / chaudière Kalda 121,SURCH,Kalda,148.25,349.66
+SURCH-VUL-100,Surchauffeur / chaudière Vulcane 100,SURCH,Vulcane,117.79,227.5
+SURCH-VUL-107,Surchauffeur / chaudière Vulcane 107,SURCH,Vulcane,157.02,376.82
+SURCH-VUL-114,Surchauffeur / chaudière Vulcane 114,SURCH,Vulcane,102.53,236.63
+SURCH-VUL-121,Surchauffeur / chaudière Vulcane 121,SURCH,Vulcane,131.39,331.49
+SURCH-VUL-128,Surchauffeur / chaudière Vulcane 128,SURCH,Vulcane,133.72,280.52
+SURCH-VUL-135,Surchauffeur / chaudière Vulcane 135,SURCH,Vulcane,135.59,279.23
+SURCH-VUL-142,Surchauffeur / chaudière Vulcane 142,SURCH,Vulcane,157.9,325.32
+GENVA-POL-100,Générateur de vapeur / résistance four Polarys 100,GENVA,Polarys,152.73,350.09
+GENVA-POL-107,Générateur de vapeur / résistance four Polarys 107,GENVA,Polarys,202.7,477.7
+GENVA-POL-114,Générateur de vapeur / résistance four Polarys 114,GENVA,Polarys,123.13,237.91
+GENVA-POL-121,Générateur de vapeur / résistance four Polarys 121,GENVA,Polarys,188.47,399.38
+GENVA-POL-128,Générateur de vapeur / résistance four Polarys 128,GENVA,Polarys,180.79,374.49
+GENVA-FRI-100,Générateur de vapeur / résistance four Frigonord 100,GENVA,Frigonord,138.21,357.57
+GENVA-FRI-107,Générateur de vapeur / résistance four Frigonord 107,GENVA,Frigonord,196.91,477.26
+GENVA-FRI-114,Générateur de vapeur / résistance four Frigonord 114,GENVA,Frigonord,183.11,442.79
+GENVA-FRI-121,Générateur de vapeur / résistance four Frigonord 121,GENVA,Frigonord,162.45,369.16
+GENVA-FRI-128,Générateur de vapeur / résistance four Frigonord 128,GENVA,Frigonord,133.38,331.91
+GENVA-FRI-135,Générateur de vapeur / résistance four Frigonord 135,GENVA,Frigonord,176.22,371.8
+GENVA-FRI-142,Générateur de vapeur / résistance four Frigonord 142,GENVA,Frigonord,205.26,494.34
+GENVA-FRI-149,Générateur de vapeur / résistance four Frigonord 149,GENVA,Frigonord,192.99,426.3
+GENVA-GLA-100,Générateur de vapeur / résistance four Glacéo 100,GENVA,Glacéo,172.3,332.96
+GENVA-GLA-107,Générateur de vapeur / résistance four Glacéo 107,GENVA,Glacéo,180.94,386.58
+GENVA-GLA-114,Générateur de vapeur / résistance four Glacéo 114,GENVA,Glacéo,167.54,363.99
+GENVA-GLA-121,Générateur de vapeur / résistance four Glacéo 121,GENVA,Glacéo,188.58,438.24
+GENVA-GLA-128,Générateur de vapeur / résistance four Glacéo 128,GENVA,Glacéo,191.95,443.66
+GENVA-GLA-135,Générateur de vapeur / résistance four Glacéo 135,GENVA,Glacéo,121.87,282.55
+GENVA-GLA-142,Générateur de vapeur / résistance four Glacéo 142,GENVA,Glacéo,209.79,466.69
+GENVA-GLA-149,Générateur de vapeur / résistance four Glacéo 149,GENVA,Glacéo,211.38,541.59
+GENVA-THE-100,Générateur de vapeur / résistance four Thermaline 100,GENVA,Thermaline,183.58,394.5
+GENVA-THE-107,Générateur de vapeur / résistance four Thermaline 107,GENVA,Thermaline,158.78,308.39
+GENVA-THE-114,Générateur de vapeur / résistance four Thermaline 114,GENVA,Thermaline,161.26,313.39
+GENVA-THE-121,Générateur de vapeur / résistance four Thermaline 121,GENVA,Thermaline,121.34,263.04
+GENVA-THE-128,Générateur de vapeur / résistance four Thermaline 128,GENVA,Thermaline,145.14,282.07
+GENVA-THE-135,Générateur de vapeur / résistance four Thermaline 135,GENVA,Thermaline,174.73,390.25
+GENVA-THE-142,Générateur de vapeur / résistance four Thermaline 142,GENVA,Thermaline,123.3,292.15
+GENVA-THE-149,Générateur de vapeur / résistance four Thermaline 149,GENVA,Thermaline,136.67,266.82
+GENVA-INO-100,Générateur de vapeur / résistance four Inoxa 100,GENVA,Inoxa,205.5,443.36
+GENVA-INO-107,Générateur de vapeur / résistance four Inoxa 107,GENVA,Inoxa,150.87,373.22
+GENVA-INO-114,Générateur de vapeur / résistance four Inoxa 114,GENVA,Inoxa,196.91,434.63
+GENVA-KAL-100,Générateur de vapeur / résistance four Kalda 100,GENVA,Kalda,123.4,285.67
+GENVA-KAL-107,Générateur de vapeur / résistance four Kalda 107,GENVA,Kalda,203.85,490.17
+GENVA-KAL-114,Générateur de vapeur / résistance four Kalda 114,GENVA,Kalda,164.34,394.38
+GENVA-KAL-121,Générateur de vapeur / résistance four Kalda 121,GENVA,Kalda,147.87,348.68
+GENVA-VUL-100,Générateur de vapeur / résistance four Vulcane 100,GENVA,Vulcane,154.4,386.83
+GENVA-VUL-107,Générateur de vapeur / résistance four Vulcane 107,GENVA,Vulcane,200.01,510.15
+GENVA-VUL-114,Générateur de vapeur / résistance four Vulcane 114,GENVA,Vulcane,123.11,284.82
+CHARN-UNI-100,Charnière / ferme-porte ,CHARN,,18.82,43.69
+CHARN-UNI-107,Charnière / ferme-porte ,CHARN,,18.82,41.82
+CHARN-UNI-114,Charnière / ferme-porte ,CHARN,,11.76,27.36
+CHARN-UNI-121,Charnière / ferme-porte ,CHARN,,13.24,31.1
+CHARN-UNI-128,Charnière / ferme-porte ,CHARN,,12.59,27.16
+CHARN-UNI-135,Charnière / ferme-porte ,CHARN,,11.39,27.12
+MOTEX-POL-100,Moteur d'extraction Polarys 100,MOTEX,Polarys,156.29,319.56
+MOTEX-POL-107,Moteur d'extraction Polarys 107,MOTEX,Polarys,194.85,374.86
+MOTEX-POL-114,Moteur d'extraction Polarys 114,MOTEX,Polarys,188.83,476.55
+MOTEX-POL-121,Moteur d'extraction Polarys 121,MOTEX,Polarys,188.03,444.32
+MOTEX-POL-128,Moteur d'extraction Polarys 128,MOTEX,Polarys,152.32,395.62
+MOTEX-POL-135,Moteur d'extraction Polarys 135,MOTEX,Polarys,166.95,390.97
+MOTEX-POL-142,Moteur d'extraction Polarys 142,MOTEX,Polarys,198.31,395.74
+MOTEX-FRI-100,Moteur d'extraction Frigonord 100,MOTEX,Frigonord,173.34,443.25
+MOTEX-FRI-107,Moteur d'extraction Frigonord 107,MOTEX,Frigonord,139.12,358.27
+MOTEX-FRI-114,Moteur d'extraction Frigonord 114,MOTEX,Frigonord,126.01,305.38
+MOTEX-FRI-121,Moteur d'extraction Frigonord 121,MOTEX,Frigonord,194.2,402.99
+MOTEX-FRI-128,Moteur d'extraction Frigonord 128,MOTEX,Frigonord,161.3,332.19
+MOTEX-FRI-135,Moteur d'extraction Frigonord 135,MOTEX,Frigonord,156.47,369.03
+MOTEX-FRI-142,Moteur d'extraction Frigonord 142,MOTEX,Frigonord,197.22,429.82
+MOTEX-FRI-149,Moteur d'extraction Frigonord 149,MOTEX,Frigonord,164.29,372.07
+MOTEX-FRI-156,Moteur d'extraction Frigonord 156,MOTEX,Frigonord,167.05,374.82
+MOTEX-GLA-100,Moteur d'extraction Glacéo 100,MOTEX,Glacéo,151.67,304.36
+MOTEX-GLA-107,Moteur d'extraction Glacéo 107,MOTEX,Glacéo,155.48,389.09
+MOTEX-GLA-114,Moteur d'extraction Glacéo 114,MOTEX,Glacéo,138.92,341.41
+MOTEX-GLA-121,Moteur d'extraction Glacéo 121,MOTEX,Glacéo,139.86,320.89
+MOTEX-GLA-128,Moteur d'extraction Glacéo 128,MOTEX,Glacéo,191.91,470.22
+MOTEX-GLA-135,Moteur d'extraction Glacéo 135,MOTEX,Glacéo,142.56,301.4
+MOTEX-THE-100,Moteur d'extraction Thermaline 100,MOTEX,Thermaline,118.1,225.93
+MOTEX-THE-107,Moteur d'extraction Thermaline 107,MOTEX,Thermaline,181.66,430.08
+MOTEX-THE-114,Moteur d'extraction Thermaline 114,MOTEX,Thermaline,152.41,335.6
+MOTEX-THE-121,Moteur d'extraction Thermaline 121,MOTEX,Thermaline,116.58,301.5
+MOTEX-INO-100,Moteur d'extraction Inoxa 100,MOTEX,Inoxa,191.54,410.67
+MOTEX-INO-107,Moteur d'extraction Inoxa 107,MOTEX,Inoxa,198.37,457.69
+MOTEX-INO-114,Moteur d'extraction Inoxa 114,MOTEX,Inoxa,179.34,452.11
+MOTEX-INO-121,Moteur d'extraction Inoxa 121,MOTEX,Inoxa,112.85,257.02
+MOTEX-INO-128,Moteur d'extraction Inoxa 128,MOTEX,Inoxa,117.79,288.07
+MOTEX-KAL-100,Moteur d'extraction Kalda 100,MOTEX,Kalda,115.57,247.77
+MOTEX-KAL-107,Moteur d'extraction Kalda 107,MOTEX,Kalda,184.72,414.55
+MOTEX-KAL-114,Moteur d'extraction Kalda 114,MOTEX,Kalda,125.71,304.09
+MOTEX-KAL-121,Moteur d'extraction Kalda 121,MOTEX,Kalda,134.63,298.84
+MOTEX-KAL-128,Moteur d'extraction Kalda 128,MOTEX,Kalda,159.42,407.85
+MOTEX-KAL-135,Moteur d'extraction Kalda 135,MOTEX,Kalda,158.44,387.35
+MOTEX-KAL-142,Moteur d'extraction Kalda 142,MOTEX,Kalda,120.39,262.61
+MOTEX-VUL-100,Moteur d'extraction Vulcane 100,MOTEX,Vulcane,174.9,443.16
+MOTEX-VUL-107,Moteur d'extraction Vulcane 107,MOTEX,Vulcane,121.91,309.04
+MOTEX-VUL-114,Moteur d'extraction Vulcane 114,MOTEX,Vulcane,157.85,332.82
+MOTEX-VUL-121,Moteur d'extraction Vulcane 121,MOTEX,Vulcane,135.6,347.99
+MOTEX-VUL-128,Moteur d'extraction Vulcane 128,MOTEX,Vulcane,171.57,369.65
+MOTEX-VUL-135,Moteur d'extraction Vulcane 135,MOTEX,Vulcane,155.4,349.27
+MOTEX-VUL-142,Moteur d'extraction Vulcane 142,MOTEX,Vulcane,120.67,303.79
