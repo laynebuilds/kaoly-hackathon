@@ -273,21 +273,15 @@ function pickRecorderMime() {
 const transcribe = (blob, type) =>
   api("/api/transcribe", { method: "POST", headers: { "Content-Type": type || "audio/webm" }, body: blob }, 60000);
 
-// Looks for the demo voice note once. Resolves to { url, type } or null.
-function findDemoAudio() {
+// Looks for a recorded demo voice note tied to this job. Resolves to { url, type } or null.
+function findDemoAudio(jobId) {
   if (!demoAudioPromise) {
-    demoAudioPromise = (async () => {
-      for (const [url, type] of [["/demo/note1_pompe.mp3", "audio/mpeg"], ["/demo/note1_pompe.m4a", "audio/mp4"]]) {
-        try {
-          const res = await fetch(url, { method: "HEAD" });
-          const ct = res.headers.get("content-type") || "";
-          if (res.status === 200 && !ct.includes("text/html")) return { url, type };
-        } catch { /* try the next one */ }
-      }
-      return null;
-    })();
+    demoAudioPromise = fetch("/api/demo-notes").then((res) => (res.ok ? res.json() : { notes: [] })).then((d) => d.notes || []).catch(() => []);
   }
-  return demoAudioPromise;
+  return demoAudioPromise.then((notes) => {
+    const note = notes.find((n) => n.jobId === jobId);
+    return note ? { url: note.audioUrl, type: note.audioType || "audio/mp4" } : null;
+  });
 }
 
 // Downscale a photo to max 1600px on its long side, JPEG.
@@ -681,7 +675,7 @@ function renderJob(ctx, token) {
   }
 
   /* --- demo voice note (only when the audio file exists on the server) --- */
-  findDemoAudio().then((demo) => {
+  findDemoAudio(job.id).then((demo) => {
     if (!demo || !alive()) return;
     const player = h("audio", { controls: true, preload: "none", src: demo.url, hidden: true });
     const link = h("button", { class: "linkbtn", type: "button", onclick: runDemo }, "Note de démo");
