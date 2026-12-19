@@ -173,9 +173,23 @@
     for (const b of buttons) {
       const on = b.dataset.code === lang;
       b.setAttribute("aria-pressed", String(on));
-      b.style.background = on ? "#000" : "#fff";
-      b.style.color = on ? "#fff" : "#000";
     }
+  }
+
+  // Base look of the toggle. Prepended as the first child of <head> so every
+  // stylesheet (including a design skin) overrides it at equal specificity.
+  const TOGGLE_CSS = [
+    ".lang-toggle{position:fixed;left:12px;bottom:12px;z-index:9999;display:flex;border:1px solid #000;border-radius:999px;overflow:hidden;background:#fff;font:600 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;box-shadow:0 1px 6px rgba(0,0,0,.12)}",
+    ".lang-toggle button{appearance:none;border:0;padding:8px 14px;cursor:pointer;font:inherit;background:#fff;color:#000}",
+    ".lang-toggle button[aria-pressed=\"true\"]{background:#000;color:#fff}",
+  ].join("\n");
+  function injectToggleCss() {
+    if (document.getElementById("lang-toggle-base")) return;
+    const style = document.createElement("style");
+    style.id = "lang-toggle-base";
+    style.textContent = TOGGLE_CSS;
+    const head = document.head || document.getElementsByTagName("head")[0];
+    if (head) head.insertBefore(style, head.firstChild);
   }
 
   async function setLang(next) {
@@ -191,15 +205,15 @@
   }
 
   function addToggle() {
+    injectToggleCss();
     const box = document.createElement("div");
+    box.className = "lang-toggle";
     box.setAttribute("data-i18n-skip", "");
-    box.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:9999;display:flex;border:1px solid #000;border-radius:999px;overflow:hidden;background:#fff;font:600 13px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;box-shadow:0 1px 6px rgba(0,0,0,.12)";
     for (const code of ["fr", "en"]) {
       const b = document.createElement("button");
       b.type = "button";
       b.dataset.code = code;
       b.textContent = code.toUpperCase();
-      b.style.cssText = "appearance:none;border:0;padding:8px 14px;cursor:pointer;font:inherit";
       b.addEventListener("click", () => setLang(code));
       box.append(b);
       buttons.push(b);
