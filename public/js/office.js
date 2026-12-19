@@ -1294,12 +1294,14 @@ async function loadDemoNotes() {
   const box = $("#demo-notes");
   if (!box) return;
   try {
-    const { notes } = await api("/api/demo-notes");
+    const { notes, planning } = await api("/api/demo-notes");
     if (!notes?.length) return;
-    box.replaceChildren(
+    const done = planning?.returnsAlreadyDone || 0;
+    box.replaceChildren(...[
+      done ? h("p", { class: "demo-notes-title" }, `${done} visites de retour déjà faites, retirées du planning. ${planning.openJobs} interventions ouvertes.`) : null,
       h("p", { class: "demo-notes-title" }, "Notes vocales enregistrées (vrai traitement)"),
       ...notes.map((note) => h("button", { class: "btn btn-small", type: "button", title: `${note.clientNom} · ${note.jobId}`, onclick: (e) => runDemoNote(note, e.currentTarget) }, note.title)),
-    );
+    ].filter(Boolean));
     box.hidden = false;
   } catch { /* shortcuts are optional */ }
 }

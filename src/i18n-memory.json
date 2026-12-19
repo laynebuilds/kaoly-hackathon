@@ -68,6 +68,7 @@
  "{{0}} pièces sous garantie sur {{1}}, sans demande au fabricant": "{{0}} parts under warranty out of {{1}}, with no claim filed with the manufacturer",
  "{{0}} résilié${contract.dateFin ?": "{{0}} terminated${contract.dateFin ?",
  "{{0}} sur {{1}}": "{{0}} of {{1}}",
+ "{{0}} visites de retour déjà faites, retirées du planning. {{1}} interventions ouvertes.": "{{0}} return visits already done, removed from the schedule. {{1}} open jobs.",
  "{{0}} x {{1}} € · POMPE-GLA-{{2}}": "{{0}} x {{1}} € · POMPE-GLA-{{2}}",
  "{{0}}, montant total HT": "{{0}}, total excl. VAT amount",
  "{{0}}: {{1}} ligne(s) ignorée(s)": "{{0}}: {{1}} line(s) skipped",

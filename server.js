@@ -251,7 +251,7 @@ app.get("/api/jobs", h((req, res) => {
       submitted: submitted.has(j.id),
     }))
     .sort((a, b) => `${a.date} ${a.creneau}`.localeCompare(`${b.date} ${b.creneau}`));
-  res.json({ dates, techs, jobs });
+  res.json({ dates, techs, jobs, returnsAlreadyDone: db.stats?.returnsAlreadyDone ?? 0 });
 }));
 
 app.get("/api/jobs/:id", h((req, res) => {
@@ -305,7 +305,7 @@ app.get("/api/demo-notes", h((req, res) => {
   res.json({ notes: demoNotes().map((n) => {
     const job = mods.data.getJob(n.jobId);
     return { id: n.id, jobId: n.jobId, title: n.title, audioUrl: `/demo/${n.file}`, audioType: "audio/mp4", clientNom: job.clientNom, date: job.date };
-  }) });
+  }), planning: { openJobs: mods.data.listOpenPlannedJobs().length, returnsAlreadyDone: mods.data.db.stats?.returnsAlreadyDone ?? 0 } });
 }));
 
 // Runs a recorded voice note end to end: speech to text, extraction, rules, office queue.
