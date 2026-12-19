@@ -677,7 +677,13 @@ function renderJob(ctx, token) {
   /* --- demo voice note (only when the audio file exists on the server) --- */
   findDemoAudio(job.id).then((demo) => {
     if (!demo || !alive()) return;
-    const player = h("audio", { controls: true, preload: "none", src: demo.url, hidden: true });
+    const player = h("audio", { controls: true, preload: "auto", src: demo.url, hidden: true });
+    // Load the note into memory once: Safari then plays it from memory instead of stalling on a
+    // stream at 00:00, and the same bytes go to transcription.
+    const blobReady = fetch(demo.url).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
+    blobReady.then((blob) => {
+      if (blob && alive() && player.paused) player.src = URL.createObjectURL(blob);
+    });
     const link = h("button", { class: "linkbtn", type: "button", onclick: runDemo }, "Note de démo");
     demoBox.replaceChildren(link, player);
     demoBox.hidden = false;
@@ -686,13 +692,16 @@ function renderJob(ctx, token) {
       if (busy || micState !== "idle") return;
       busy = true; refresh();
       player.hidden = false;
-      try { player.currentTime = 0; } catch { /* not loaded yet */ }
+      if (player.readyState > 0) { try { player.currentTime = 0; } catch { /* not seekable yet */ } }
       player.play().catch(() => {});
       say(spinnerLine("Transcription de la note de démo..."));
       try {
-        const res = await fetch(demo.url);
-        if (!res.ok) throw new Error("La note de démo est introuvable.");
-        const blob = await res.blob();
+        let blob = await blobReady;
+        if (!blob) {
+          const res = await fetch(demo.url);
+          if (!res.ok) throw new Error("La note de démo est introuvable.");
+          blob = await res.blob();
+        }
         const data = await transcribe(blob, demo.type);
         if (!alive()) return;
         busy = false;
