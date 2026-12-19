@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bureau · Parle, c'est facturé</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/office.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <a class="brand-name" href="/">Parle, c'est facturé</a>
+    <span class="brand-sub">Brévane Froid &amp; Cuisine · Bureau</span>
+  </div>
+  <div class="stats" aria-live="polite">
+    <div class="stat">
+      <span class="stat-label">À valider</span>
+      <span class="stat-value" id="stat-pending">0</span>
+      <span class="stat-sub" id="stat-pending-ht">0,00 €</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Garanties à réclamer</span>
+      <span class="stat-value" id="stat-warranty">0,00 €</span>
+      <span class="stat-sub">auprès des fabricants</span>
+    </div>
+    <div class="stat stat-hero">
+      <span class="stat-label">€ récupérés aujourd'hui</span>
+      <span class="stat-value recovered" id="stat-recovered">0,00 €</span>
+      <span class="stat-sub" id="stat-approved">HT · 0 facture approuvée</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections du bureau">
+  <button class="tab" role="tab" data-tab="valider" aria-selected="true">À valider <span class="tab-count" id="tab-count-valider" hidden></span></button>
+  <button class="tab" role="tab" data-tab="renouvellements" aria-selected="false">Renouvellements</button>
+  <button class="tab" role="tab" data-tab="devis" aria-selected="false">Devis</button>
+  <button class="tab" role="tab" data-tab="impayes" aria-selected="false">Impayés</button>
+  <button class="tab" role="tab" data-tab="envois" aria-selected="false">Envois</button>
+</nav>
+
+<main>
+  <section class="panel" id="panel-valider" data-panel="valider" role="tabpanel">
+    <div class="split">
+      <aside class="queue-col" aria-label="File des interventions">
+        <div class="queue-toolbar">
+          <a class="btn btn-small" id="export-link" href="/api/export.csv" download>Exporter Sage/EBP (CSV)</a>
+          <button class="btn btn-small" id="replay-demo" type="button">Rejouer un cas réel : LY26-5271</button>
+          <form class="replay-form" id="replay-form" autocomplete="off">
+            <label class="sr-only" for="replay-id">Rejouer une autre intervention</label>
+            <input class="input input-small" id="replay-id" type="text" placeholder="Autre n° d'intervention" spellcheck="false">
+            <button class="btn btn-small" type="submit">Rejouer</button>
+          </form>
+        </div>
+        <div class="notice" id="queue-error" hidden></div>
+        <div class="queue-list" id="queue-list">
+          <p class="muted pad">Chargement de la file…</p>
+        </div>
+      </aside>
+      <section class="detail-col" id="detail" aria-live="off">
+        <div class="detail-empty muted">Sélectionnez une intervention dans la file.</div>
+      </section>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="renouvellements" role="tabpanel" hidden></section>
+  <section class="panel" data-panel="devis" role="tabpanel" hidden></section>
+  <section class="panel" data-panel="impayes" role="tabpanel" hidden></section>
+  <section class="panel" data-panel="envois" role="tabpanel" hidden></section>
+</main>
+
+<script type="module" src="/js/office.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "functions": { "api/transcribe.js": { "maxDuration": 60 } },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "https://web-production-1a3f9662.up.railway.app/$1" }
+  ]
+}

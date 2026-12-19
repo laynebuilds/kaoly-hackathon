@@ -1,2 +1,14 @@
-*.md
+/*.md
 .git
+.env
+.env.*
+/server.js
+/public
+/data
+/test
+/scripts
+/node_modules
+/src/data.js
+/src/billing.js
+/src/extras.js
+/src/store.js

@@ -144,7 +144,27 @@ function draftOffers(submission) {
 
 const app = express();
 app.disable("x-powered-by");
+app.set("trust proxy", true);
 app.use(express.json({ limit: "2mb" }));
+
+// The site has no login, so every call that costs money (AI or speech) is
+// capped per visitor and per day, and in total.
+const AI_PATHS = /^\/api\/(transcribe|ocr|jobs\/[^/]+\/(preview|submit)|renewals\/[^/]+\/draft|quotes\/draft|payments\/[^/]+\/(reminder|handoff))$/;
+const IP_DAILY_LIMIT = Number(process.env.IP_DAILY_LIMIT) || 400;
+const GLOBAL_DAILY_LIMIT = Number(process.env.GLOBAL_DAILY_LIMIT) || 5000;
+const usage = { day: today(), total: 0, perIp: new Map() };
+app.use((req, res, next) => {
+  if (req.method !== "POST" || !AI_PATHS.test(req.path)) return next();
+  if (usage.day !== today()) Object.assign(usage, { day: today(), total: 0, perIp: new Map() });
+  const ip = req.ip || "inconnu";
+  const n = (usage.perIp.get(ip) || 0) + 1;
+  usage.perIp.set(ip, n);
+  usage.total += 1;
+  if (n > IP_DAILY_LIMIT || usage.total > GLOBAL_DAILY_LIMIT) {
+    return res.status(429).json({ error: "Limite quotidienne de la démonstration atteinte. Réessayez demain, merci." });
+  }
+  next();
+});
 
 app.get("/health", (req, res) => {
   const stats = mods.data?.db?.stats || null;
@@ -197,7 +217,14 @@ app.get("/api/jobs/:id", h((req, res) => {
 app.post("/api/transcribe", express.raw({ type: () => true, limit: "25mb" }), h(async (req, res) => {
   if (!Buffer.isBuffer(req.body) || !req.body.length) throw new HttpError(400, "Aucun enregistrement reçu.");
   const mime = (req.headers["content-type"] || "audio/webm").split(";")[0];
-  const { text } = await need("ai").transcribe(req.body, mime);
+  const ai = need("ai");
+  // Without a local speech key, hand the audio to the front door that holds one.
+  if (ai.sttProvider && !ai.sttProvider() && process.env.STT_PROXY_URL) {
+    const upstream = await fetch(process.env.STT_PROXY_URL, { method: "POST", headers: { "content-type": mime }, body: req.body });
+    const data = await upstream.json().catch(() => ({ error: "Transcription impossible pour le moment." }));
+    return res.status(upstream.status).json(data);
+  }
+  const { text } = await ai.transcribe(req.body, mime);
   res.json({ text });
 }));
 
