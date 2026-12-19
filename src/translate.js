@@ -78,3 +78,9 @@ export async function translateTexts(texts) {
   if (missing.length) saveMemory();
   return texts.map((t) => cache.get(t) ?? t);
 }
+
+/** The whole translation memory, sent to the browser so English shows without waiting. */
+export function memoryObject() {
+  return Object.fromEntries(cache);
+}
+export const memorySize = () => cache.size;

@@ -2,6 +2,7 @@
 // Voice or text note -> extraction (AI) -> billing rules (plain code) -> office approval.
 import express from "express";
 import fs from "node:fs";
+import zlib from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { store } from "./src/store.js";
@@ -432,6 +433,16 @@ app.get("/api/export.csv", h((req, res) => {
 app.post("/api/translate", h(async (req, res) => {
   const texts = Array.isArray(req.body?.texts) ? req.body.texts.slice(0, 80).map((t) => String(t).slice(0, 1500)) : [];
   res.json({ translations: await need("translate").translateTexts(texts) });
+}));
+
+let memoryGzip = { size: -1, body: null };
+app.get("/api/i18n-memory", h((req, res) => {
+  const t = need("translate");
+  if (memoryGzip.size !== t.memorySize()) memoryGzip = { size: t.memorySize(), body: zlib.gzipSync(JSON.stringify(t.memoryObject())) };
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Content-Encoding", "gzip");
+  res.setHeader("Cache-Control", "public, max-age=60");
+  res.send(memoryGzip.body);
 }));
 
 // Proof score: every past invoice replayed through the rules.
