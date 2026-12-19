@@ -396,6 +396,38 @@ stats.historyLyon = history.size - stats.historyIdf;
 stats.history = history.size;
 stats.lyonHistoryWithoutMachineId = lyonFreeTextMachine;
 
+// Planned return visits whose repair is already in the history: dispatch never cleared them.
+// A return counts as done when, after the origin job, the same machine had a resolved return visit
+// that fitted the awaited part (parts used, or the ref written in the report).
+function sameMachine(a, b) {
+  if (a.machineId && b.machineId) return a.machineId === b.machineId;
+  if (a.materiel && b.materiel) return normalizeText(a.materiel) === normalizeText(b.materiel);
+  return false;
+}
+let returnsAlreadyDone = 0;
+for (const job of planned) {
+  if (!job.isReturn || !job.origine) continue;
+  const origin = history.get(job.origine);
+  if (!origin?.date) continue;
+  const ref = job.pieceAttendue ? job.pieceAttendue.toUpperCase() : null;
+  const fix = (historyByClient.get(origin.clientRef) ?? []).find(
+    (h) =>
+      h !== origin &&
+      h.isReturn &&
+      h.date &&
+      h.date > origin.date &&
+      h.recorded?.resultat === "resolu" &&
+      sameMachine(h, origin) &&
+      (!ref || h.recorded.parts.some((p) => p.ref.toUpperCase() === ref) || (h.recorded.compteRendu || "").toUpperCase().includes(ref)),
+  );
+  if (fix) {
+    job.alreadyDoneBy = fix.id;
+    job.alreadyDoneOn = fix.date;
+    returnsAlreadyDone++;
+  }
+}
+stats.returnsAlreadyDone = returnsAlreadyDone;
+
 // Invoices (Sage = Paris, EBP = Lyon)
 const invoices = [];
 const invoicesByJob = new Map();
@@ -521,6 +553,11 @@ export function getJob(jobId) {
 /** Normalized planned jobs, sorted by date then time slot. */
 export function listPlannedJobs() {
   return planned;
+}
+
+/** Planned jobs still to do: drops return visits whose repair is already in the history (alreadyDoneBy). */
+export function listOpenPlannedJobs() {
+  return planned.filter((j) => !j.alreadyDoneBy);
 }
 
 function resolveContract(job, client, machine) {
