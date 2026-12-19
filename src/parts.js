@@ -4,17 +4,24 @@
 // Catalogue references look like FAMILY-BRD-NNN: POMPE-GLA-107, FLUID-UNI-100.
 // Typing, dictation and photo reading vary the separators ("FLUID UNI 100",
 // "FLUID–UNI–100") and sometimes read a zero as the letter O.
-const SEP = "[\\s\\-\\u2010-\\u2015_]{1,3}";
+const SEP = "[\\s\\-\\u2010-\\u2015\\u2212_]{1,3}";
 const REF_RE = new RegExp(`(?<![A-Z0-9])([A-Z]{3,6})${SEP}([A-Z]{3})${SEP}([0-9OIL]{3})(?![0-9])`, "g");
-const REF_RE_ANY_CASE = new RegExp(REF_RE.source, "gi");
 const refOf = (family, brand, digits) =>
-  `${family}-${brand}-${digits.toUpperCase().replace(/O/g, "0").replace(/[IL]/g, "1")}`.toUpperCase();
+  `${family}-${brand}-${digits.replace(/O/g, "0").replace(/[IL]/g, "1")}`.toUpperCase();
 
 // A reference on a line that talks about ordering is a part still to come, not a part fitted.
-// ("carte de commande" is a part name, so the noun "commande" alone does not count.)
-const TO_ORDER_RE = /\b(a |en )?commander\b|\bcommandees?\b|\ben commande\b|\bprevoir\b|\bdevis\b|\ba recevoir\b|\bmanquante?s?\b|\bpas dans le camion\b|\ben attente\b/;
+// Wording from the company's own reports included: "Pas en stock camion. Client prévenu, cder
+// pièce.", "Besoin ... non dispo". ("carte de commande" is a part name: the noun "commande"
+// alone does not count.)
+const TO_ORDER_RE = /\b(a |en )?commander\b|\bcommandees?\b|\ben commande\b|\bcder\b|\bprevoir\b|\bdevis\b|\ba recevoir\b|\bmanquante?s?\b|\bpas dans le (camion|vehicule|kit)\b|\bpas en stock\b|\bnon dispo(nible)?s?\b|\ben attente\b/;
+// The masculine "commandé" differs from the noun only by its accent, so it is read before folding.
+const ORDERED_RE = /(?<![a-zà-ÿ])commandée?s?(?![a-zà-ÿ])/i;
 
 const fold = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const isToOrder = (text) => TO_ORDER_RE.test(fold(text)) || ORDERED_RE.test(String(text ?? ""));
+
+/** Upper case, letters and digits only: "POMPE-GLA-\n114" and "POMPE/GLA/114" both give POMPEGLA114. */
+export const compactText = (s) => String(s ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
 function byRefMap(catalogue) {
   if (catalogue instanceof Map) {
@@ -26,28 +33,27 @@ function byRefMap(catalogue) {
 }
 
 /**
- * Catalogue references written in a text, in reading order, each once.
+ * Catalogue references written in a text, each once, with the line they sit on.
+ * A reference cut across two lines (a narrow table cell on a photo) is read on the joined lines.
  * @returns {{ ref: string, part: object, line: string, toOrder: boolean }[]}
  */
 export function findRefsInText(text, catalogue) {
   const byRef = byRefMap(catalogue);
   const found = [];
   const seen = new Set();
-  for (const line of String(text ?? "").split(/\r?\n/)) {
+  const scan = (line) => {
     for (const m of line.toUpperCase().matchAll(REF_RE)) {
       const ref = refOf(m[1], m[2], m[3]);
       const part = byRef.get(ref);
       if (!part || seen.has(ref)) continue;
       seen.add(ref);
-      found.push({ ref, part, line: line.trim(), toOrder: TO_ORDER_RE.test(fold(line)) });
+      found.push({ ref, part, line: line.trim(), toOrder: isToOrder(line) });
     }
-  }
+  };
+  const lines = String(text ?? "").split(/\r?\n/);
+  for (const line of lines) scan(line);
+  for (let i = 0; i + 1 < lines.length; i++) scan(`${lines[i]} ${lines[i + 1]}`);
   return found;
-}
-
-/** The text without the references for which `shouldRemove(ref)` is true (any reference-shaped code). */
-export function removeRefs(text, shouldRemove) {
-  return String(text ?? "").replace(REF_RE_ANY_CASE, (whole, family, brand, digits) => (shouldRemove(refOf(family, brand, digits)) ? " " : whole));
 }
 
 /** Refrigerant is sold by the kilo; every other part by the unit. */
@@ -78,6 +84,25 @@ export function billingParts(parts) {
   }));
 }
 
+const idNumber = (id) => {
+  const m = /^P(\d+)$/.exec(String(id ?? ""));
+  return m ? Number(m[1]) : 0;
+};
+
+/** Gives every part a stable id (P1, P2, ...) so an edit always names the part it is about. */
+export function assignPartIds(parts) {
+  const list = (Array.isArray(parts) ? parts : []).filter(Boolean);
+  const used = new Set(list.map((p) => p.id).filter(Boolean));
+  let next = Math.max(0, ...list.map((p) => idNumber(p.id))) + 1;
+  return list.map((p) => {
+    if (p.id) return p;
+    while (used.has(`P${next}`)) next++;
+    const id = `P${next++}`;
+    used.add(id);
+    return { id, ...p };
+  });
+}
+
 function badRequest(message) {
   const err = new Error(message);
   err.status = 400;
@@ -86,46 +111,78 @@ function badRequest(message) {
 
 /**
  * Applies an office or technician edit to the parts of a submission.
- * `payload` lists the matched parts to keep, as { ref, qty }; each ref must exist in the catalogue.
- * Parts still to confirm (no ref) stay on the submission unless the edit settles them:
- * a newly added ref that is one of their candidates (the person picked it), or their
- * description listed in `dismiss` (the person chose to leave it out).
+ * `payload` lists the matched parts to keep, each { ref, qty } plus, optionally:
+ *   id       the matched part it updates (as the office sends it back);
+ *   settles  the id of a part still to confirm that this pick settles.
+ * A matched part left out of the payload is removed: the person took it out.
+ * A part still to confirm stays on the record until a payload entry settles it by id
+ * or its id is listed in `dismiss`. An entry without id or settles is a new line
+ * (a part added from the catalogue search) and never takes the place of a part to confirm.
  */
 export function mergePatchedParts(previous, payload, catalogue, dismiss = []) {
   const byRef = byRefMap(catalogue);
-  const prev = (Array.isArray(previous) ? previous : []).filter(Boolean);
-  const prevRefs = new Set(prev.filter((p) => p.ref).map((p) => p.ref));
-  const pending = prev.filter((p) => !p.ref);
-  const settledBy = new Map(); // index in pending -> ref that settled it
-  const dismissed = new Set((Array.isArray(dismiss) ? dismiss : []).map((d) => String(d)));
-  const out = [];
+  const prev = assignPartIds(previous);
+  const byId = new Map(prev.map((p) => [p.id, p]));
+  const replaced = new Map(); // id of a previous part -> its new version
+  const added = [];
+  const used = new Set(prev.map((p) => p.id));
+  let next = Math.max(0, ...prev.map((p) => idNumber(p.id))) + 1;
+  const newId = () => {
+    while (used.has(`P${next}`)) next++;
+    const id = `P${next++}`;
+    used.add(id);
+    return id;
+  };
 
   for (const entry of Array.isArray(payload) ? payload : []) {
     const part = byRef.get(String(entry?.ref ?? "").trim().toUpperCase());
     if (!part) throw badRequest(`Référence inconnue : ${entry?.ref}`);
     const qty = partQty(part, entry.qty ?? 1);
     if (qty === null) throw badRequest(`Quantité invalide pour ${part.ref}.`);
-    let description = prev.find((x) => x.ref === part.ref)?.description || null;
-    if (!prevRefs.has(part.ref)) {
-      const k = pending.findIndex((p, i) => !settledBy.has(i) && (p.candidates || []).some((c) => c.ref === part.ref));
-      if (k >= 0) {
-        settledBy.set(k, part.ref);
-        description = description || pending[k].description;
-      }
+
+    let base = null;
+    const settles = entry.settles != null ? String(entry.settles) : null;
+    const id = entry.id != null ? String(entry.id) : null;
+    if (settles !== null || (id !== null && byId.has(id) && !byId.get(id).ref)) {
+      // A pick for a part still to confirm. Ignored when that part is already settled or gone
+      // (a repeated click), so a pick never turns into a second line.
+      const target = byId.get(settles ?? id);
+      if (!target || target.ref || replaced.has(target.id)) continue;
+      base = target;
+    } else if (id !== null) {
+      const same = byId.get(id);
+      if (same && same.ref && !replaced.has(same.id)) base = same;
+    } else {
+      // Older clients send only { ref, qty }: carry over the matched part with that ref.
+      base = prev.find((p) => p.ref === part.ref && !replaced.has(p.id)) || null;
     }
-    out.push({
-      description: description || part.libelle,
+
+    const updated = {
+      id: base ? base.id : newId(),
+      description: (base && base.description) || part.libelle,
       qty,
       ref: part.ref,
       libelle: part.libelle,
       prixVenteHt: part.prixVenteHt,
       toConfirm: false,
       candidates: [],
-    });
+    };
+    if (base) replaced.set(base.id, updated);
+    else added.push(updated);
   }
 
-  pending.forEach((p, i) => {
-    if (!settledBy.has(i) && !dismissed.has(String(p.description))) out.push(p);
-  });
-  return out;
+  const dismissed = new Set();
+  for (const d of Array.isArray(dismiss) ? dismiss.map(String) : []) {
+    const pending = prev.filter((p) => !p.ref && !replaced.has(p.id) && !dismissed.has(p.id));
+    // By id; a description is accepted from older clients, for one part only.
+    const hit = pending.find((p) => p.id === d) || pending.find((p) => String(p.description) === d);
+    if (hit) dismissed.add(hit.id);
+  }
+
+  const out = [];
+  for (const p of prev) {
+    if (replaced.has(p.id)) out.push(replaced.get(p.id));
+    else if (!p.ref && !dismissed.has(p.id)) out.push(p);
+  }
+  return [...out, ...added];
 }

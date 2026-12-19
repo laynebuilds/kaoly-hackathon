@@ -41,8 +41,9 @@ const state = {
 };
 
 const savedDuration = new Map(); // sid -> last duration the server accepted
-const dismissed = new Set(); // "sid|description" of parts to confirm already handled
-const isKgPart = (p) => /\(kg\)/i.test(String(p?.label || "")) || /^FLUID-/.test(String(p?.ref || ""));
+const dismissed = new Set(); // "sid|part id" of parts to confirm the office chose to leave out
+const partKey = (sid, p) => `${sid}|${p.id || p.description}`;
+const isKgPart = (p) => /\(kg\)/i.test(String(p?.label || p?.libelle || "")) || /^FLUID-/.test(String(p?.ref || ""));
 const dismissedFor = (sid) => [...dismissed].filter((k) => k.startsWith(`${sid}|`)).map((k) => k.slice(sid.length + 1));
 const tabState = {}; // tab -> "loading" | "mounted" | "failed"
 
@@ -142,9 +143,14 @@ function machineLabel(m) {
 }
 
 function partsFromSubmission(s) {
+  // The matched parts on the record, each with its id so an edit names the exact part.
+  const matched = (s?.extraction?.parts || []).filter((p) => p && p.ref);
+  if (matched.length || !(s?.draft?.lines || []).some((l) => l.kind === "part")) {
+    return matched.map((p) => ({ id: p.id || null, ref: p.ref, qty: num(p.qty) || 1, label: p.libelle || p.description || p.ref, unitHt: p.prixVenteHt ?? null }));
+  }
   return (s?.draft?.lines || [])
     .filter((l) => l.kind === "part" && l.ref)
-    .map((l) => ({ ref: l.ref, qty: num(l.qty) || 1, label: l.label || l.ref, unitHt: l.unitHt }));
+    .map((l) => ({ id: null, ref: l.ref, qty: num(l.qty) || 1, label: l.label || l.ref, unitHt: l.unitHt }));
 }
 
 function initialDuration(s) {
@@ -775,10 +781,11 @@ const editorHasFocus = () => {
 };
 
 function partsToConfirm(s) {
-  const refs = new Set((state.edit?.parts || partsFromSubmission(s)).map((p) => p.ref));
+  // Every part still to confirm, unless the office left it out or picked its reference in this edit.
+  const picking = new Set((state.edit?.parts || []).map((p) => p.settles).filter(Boolean));
   return (s?.extraction?.parts || []).filter((p) => {
-    if (dismissed.has(`${s.id}|${p.description}`)) return false;
-    if (!p.ref) return !(p.candidates || []).some((c) => refs.has(c.ref));
+    if (dismissed.has(partKey(s.id, p))) return false;
+    if (!p.ref) return !picking.has(p.id);
     return p.toConfirm === true;
   });
 }
@@ -827,30 +834,36 @@ function renderEditor() {
   const active = box.contains(document.activeElement) ? document.activeElement : null;
   const activeKey = active?.dataset?.key || null;
 
-  const partRows = edit.parts.map((p) =>
-    h(
+  const partRows = edit.parts.map((p, i) => {
+    const rowKey = p.id || `new-${p.ref}-${i}`;
+    // Refrigerant in kilos with a French decimal comma ("0,3"): a text field, because a number
+    // field drops the comma in browsers set to English and would bill 3 kg.
+    const kg = isKgPart(p);
+    return h(
       "div",
       { class: "part-row" },
       h("div", { class: "part-name" }, h("div", null, p.label), h("div", { class: "muted small mono" }, p.ref)),
-      h("div", { class: "part-price muted small" }, p.unitHt != null ? `${euro(p.unitHt)} ${isKgPart(p) ? "le kg" : "l'unité"}` : ""),
-      h("label", { class: "sr-only", for: `qty-${p.ref}` }, `Quantité pour ${p.label}`),
+      h("div", { class: "part-price muted small" }, p.unitHt != null ? `${euro(p.unitHt)} ${kg ? "le kg" : "l'unité"}` : ""),
+      h("label", { class: "sr-only", for: `qty-${rowKey}` }, `Quantité pour ${p.label}${kg ? " (kg)" : ""}`),
       h("input", {
         class: "input input-qty",
-        id: `qty-${p.ref}`,
-        type: "number",
-        min: isKgPart(p) ? "0.01" : "1",
-        step: isKgPart(p) ? "any" : "1",
-        inputMode: isKgPart(p) ? "decimal" : "numeric",
-        value: String(p.qty),
-        dataset: { key: `qty:${p.ref}` },
+        id: `qty-${rowKey}`,
+        type: kg ? "text" : "number",
+        min: kg ? null : "1",
+        step: kg ? null : "1",
+        inputMode: kg ? "decimal" : "numeric",
+        autocomplete: "off",
+        value: kg ? nfQty.format(p.qty) : String(p.qty),
+        dataset: { key: `qty:${rowKey}` },
         oninput: (e) => {
-          const n = Number(String(e.target.value).replace(",", "."));
-          if (isKgPart(p) ? !(n > 0 && n <= 999) : !Number.isInteger(n) || n < 1 || n > 999) return;
-          p.qty = isKgPart(p) ? Math.round(n * 100) / 100 : n;
+          const n = Number(String(e.target.value).trim().replace(",", "."));
+          const q = kg ? Math.round(n * 100) / 100 : n;
+          if (kg ? !(q > 0 && q <= 999) : !Number.isInteger(n) || n < 1 || n > 999) return;
+          p.qty = q;
           markDirty("parts");
         },
         onblur: (e) => {
-          e.target.value = String(p.qty);
+          e.target.value = kg ? nfQty.format(p.qty) : String(p.qty);
         },
       }),
       h(
@@ -867,12 +880,12 @@ function renderEditor() {
         },
         "Retirer",
       ),
-    ),
-  );
+    );
+  });
 
   const confirmBlocks = partsToConfirm(s).map((p) => {
     const cands = p.candidates || [];
-    const key = `${s.id}|${p.description}`;
+    const key = partKey(s.id, p);
     return h(
       "div",
       { class: "confirm-block" },
@@ -899,10 +912,18 @@ function renderEditor() {
               type: "button",
               class: `cand${c.ref === p.ref ? " cand-current" : ""}`,
               onclick: () => {
-                if (p.ref && p.ref !== c.ref) edit.parts = edit.parts.filter((x) => x.ref !== p.ref);
-                addPart({ ref: c.ref, libelle: c.libelle, prixVenteHt: c.prixVenteHt }, p.qty || 1, { replaceQty: true });
-                dismissed.add(key);
+                if (p.ref) {
+                  // A matched part flagged to check: switch its reference.
+                  const row = edit.parts.find((x) => (p.id && x.id === p.id) || x.ref === p.ref);
+                  if (row) Object.assign(row, { ref: c.ref, label: c.libelle || c.ref, unitHt: c.prixVenteHt });
+                } else {
+                  // This pick settles exactly this part, with the quantity the technician gave,
+                  // as its own line even if the same reference is already on the invoice.
+                  edit.parts.push({ ref: c.ref, qty: p.qty || 1, label: c.libelle || c.ref, unitHt: c.prixVenteHt, settles: p.id || null });
+                }
+                markDirty("parts", true);
                 renderEditor();
+                renderBar(state.current);
               },
             },
             h("span", { class: "cand-name" }, c.libelle || c.ref),
@@ -1038,7 +1059,7 @@ function renderEditor() {
 
 function addPart(part, qty = 1, { replaceQty = false } = {}) {
   const edit = state.edit;
-  const existing = edit.parts.find((p) => p.ref === part.ref);
+  const existing = edit.parts.find((p) => p.ref === part.ref && !p.settles);
   if (existing) existing.qty = replaceQty ? qty : existing.qty + qty;
   else edit.parts.push({ ref: part.ref, qty, label: part.libelle || part.ref, unitHt: part.prixVenteHt });
   markDirty("parts", true);
@@ -1130,7 +1151,7 @@ function markDirty(field, immediate = false) {
 
 function sameParts(a, b) {
   if (a.length !== b.length) return false;
-  const key = (list) => list.map((p) => `${p.ref}x${p.qty}`).sort().join("|");
+  const key = (list) => list.map((p) => `${p.id || ""}:${p.ref}x${p.qty}:${p.settles || ""}`).sort().join("|");
   return key(a) === key(b);
 }
 
@@ -1148,7 +1169,7 @@ async function save() {
     sent.push("durationMin");
   }
   if (state.dirty.parts) {
-    body.parts = edit.parts.map(({ ref, qty }) => ({ ref, qty }));
+    body.parts = edit.parts.map(({ id, ref, qty, settles }) => ({ id: id || undefined, ref, qty, settles: settles || undefined }));
     // Parts to confirm the office chose to leave out; the others stay on the record.
     body.dismiss = dismissedFor(sid);
     sent.push("parts");

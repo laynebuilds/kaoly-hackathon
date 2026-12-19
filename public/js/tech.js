@@ -764,7 +764,7 @@ function renderJob(ctx, token) {
           : "Référence introuvable au catalogue : le bureau la complétera."),
         cands.length > 0 && h("div", { class: "cands" }, cands.map((c) => h("button", {
           class: "cand", type: "button", "aria-pressed": String(!!chosen && chosen.ref === c.ref),
-          onclick: () => { if (chosen && chosen.ref === c.ref) choices.delete(i); else choices.set(i, { ...c, qty: p.qty || 1 }); renderResult(); },
+          onclick: () => { if (chosen && chosen.ref === c.ref) choices.delete(i); else choices.set(i, { ...c, qty: p.qty || 1, forDescription: p.description || "" }); renderResult(); },
         }, h("span", null, h("b", null, c.ref), c.libelle || ""), h("span", { class: "price" }, euro(c.prixVenteHt))))));
     });
 
@@ -857,8 +857,18 @@ function renderJob(ctx, token) {
       // Parts the technician picked among the candidates: applied through the contract's PATCH so the rules recompute the invoice.
       const picked = [...choices.values()];
       if (picked.length && submission && submission.id) {
-        const have = ((submission.extraction && submission.extraction.parts) || []).filter((p) => p.ref).map((p) => ({ ref: p.ref, qty: p.qty || 1 }));
-        const extra = picked.filter((c) => !have.some((p) => p.ref === c.ref)).map((c) => ({ ref: c.ref, qty: c.qty || 1 }));
+        const subParts = (submission.extraction && submission.extraction.parts) || [];
+        const have = subParts.filter((p) => p.ref).map((p) => ({ id: p.id, ref: p.ref, qty: p.qty || 1 }));
+        // The office record is read again from the same note: each pick settles the part still to
+        // confirm that has the same wording. A pick that matches none is left for the office.
+        const used = new Set();
+        const extra = [];
+        for (const c of picked) {
+          const target = subParts.find((p) => !p.ref && !used.has(p.id) && p.description === c.forDescription);
+          if (!target) { patchFailed = true; continue; }
+          used.add(target.id);
+          extra.push({ ref: c.ref, qty: target.qty || c.qty || 1, settles: target.id });
+        }
         if (extra.length) {
           try {
             const patched = await postJson(`/api/submissions/${encodeURIComponent(submission.id)}`, { parts: [...have, ...extra] }, "PATCH");

@@ -5,7 +5,7 @@
 // - ocrSheet:    Claude vision transcription of a job sheet
 // - draftText:   Claude French business letters built only from given facts
 import Anthropic from "@anthropic-ai/sdk";
-import { findRefsInText, removeRefs } from "./parts.js";
+import { compactText, findRefsInText } from "./parts.js";
 
 const EXTRACT_MODEL_DEFAULT = "claude-sonnet-5-5";
 const DRAFT_MODEL_DEFAULT = "claude-sonnet-5-5";
@@ -465,7 +465,9 @@ export function matchParts(parts, { machine = null, pieceAttendue = null, catalo
   // extraction took from the planning or made up.
   const hasNote = typeof noteText === "string" && noteText.trim() !== "";
   const noteRefs = hasNote ? findRefsInText(noteText, byRef) : [];
-  const inNote = new Set(noteRefs.map((r) => r.ref));
+  const compactNote = hasNote ? compactText(noteText) : "";
+  // Written in the note, even with odd separators or cut by a line break.
+  const isWritten = (ref) => noteRefs.some((r) => r.ref === ref) || compactNote.includes(compactText(ref));
   const claimed = new Set();
 
   const inputs = (Array.isArray(parts) ? parts : []).map((input) => {
@@ -473,9 +475,11 @@ export function matchParts(parts, { machine = null, pieceAttendue = null, catalo
     const qtyNum = Number(input?.qty);
     return { description, qty: Number.isFinite(qtyNum) && qtyNum > 0 ? qtyNum : 1 };
   });
-  // 1. A reference inside the part's own description ("FLUID-UNI-100 recharge fluide").
-  const ownRef = inputs.map((item) => {
-    const hit = findRefsInText(item.description, byRef).find((r) => !hasNote || inNote.has(r.ref));
+  // 1. A reference inside the part's own description ("FLUID-UNI-100 recharge fluide"),
+  //    when it is really written in the note (or when there is no note to check against).
+  const ownRefs = inputs.map((item) => findRefsInText(item.description, byRef));
+  const ownRef = ownRefs.map((refs) => {
+    const hit = refs.find((r) => !hasNote || isWritten(r.ref));
     if (hit) claimed.add(hit.ref);
     return hit ? hit.part : null;
   });
@@ -487,36 +491,56 @@ export function matchParts(parts, { machine = null, pieceAttendue = null, catalo
     ...item, ref: null, libelle: null, prixVenteHt: null, toConfirm: true, candidates: candidates.slice(0, MAX_CANDIDATES).map(toCandidate),
   });
 
+  const unique = (list) => [...new Set(list.filter(Boolean))];
+
   return inputs.map((item, index) => {
     const { description } = item;
     if (ownRef[index]) return picked(item, ownRef[index]);
 
-    // 2. Family from the wording. A reference that is not really in the note says nothing.
-    const text = norm(hasNote ? removeRefs(description, (ref) => !inNote.has(ref)) : description);
+    // 2. Family from the wording.
+    const text = norm(description);
     const tokens = text.split(" ").filter(Boolean);
     const families = tokens.length ? detectFamilies(text, tokens, machine, presentFamilies, list) : [];
+    const pool = list.filter((p) => families.includes(p.famille));
+    const usable = expected && !expectedUsed && families.includes(expected.famille) ? expected : null;
+
+    // A reference the extraction wrote but the note does not show. The planned part may have
+    // been copied from the planning: then it is the planned part. Any other one is never
+    // billed on its own word: the office confirms, that reference first.
+    const unconfirmed = ownRefs[index].map((r) => r.part);
+    if (unconfirmed.length) {
+      if (expected && !expectedUsed && unconfirmed.includes(expected)) {
+        expectedUsed = true;
+        return picked(item, expected);
+      }
+      return open(item, unique([...unconfirmed, usable, ...pool]));
+    }
+
     const unclaimed = noteRefs.filter((r) => !claimed.has(r.ref));
     if (!families.length) return open(item, unclaimed.map((r) => r.part));
 
-    // 3. A reference of that family written elsewhere in the note wins over the wording
-    //    and over the planning, unless the note says it is still to be ordered.
+    // 3. A reference of that family written elsewhere in the note wins over the wording,
+    //    unless the note says it is still to be ordered. When it disagrees with the part
+    //    the planning expected, the office decides between the two.
     const written = unclaimed.filter((r) => families.includes(r.part.famille));
     const fitted = written.filter((r) => !r.toOrder);
+    const toOrder = written.filter((r) => r.toOrder).map((r) => r.part);
     if (fitted.length === 1) {
       claimed.add(fitted[0].ref);
-      return picked(item, fitted[0].part);
+      if (!usable || usable === fitted[0].part) {
+        if (usable) expectedUsed = true;
+        return picked(item, fitted[0].part);
+      }
+      return open(item, unique([fitted[0].part, usable, ...pool]));
     }
-    const writtenFirst = (rest) => [...fitted.map((r) => r.part), ...rest.filter((p) => !fitted.some((r) => r.part === p))];
-    const writtenLast = (rest) => [...rest, ...written.filter((r) => r.toOrder && !rest.includes(r.part)).map((r) => r.part)];
 
     // 4. The part the planning expected wins when it is of that family.
-    if (!fitted.length && expected && !expectedUsed && families.includes(expected.famille)) {
+    if (!fitted.length && usable) {
       expectedUsed = true;
-      return picked(item, expected);
+      return picked(item, usable);
     }
 
     // 5. Candidates: the family, narrowed to the brand said in the note, else the machine brand.
-    const pool = list.filter((p) => families.includes(p.famille));
     const saidBrand = brands.map(norm).find((b) => b && tokens.includes(b));
     const brand = saidBrand || machineBrand;
     const sameBrand = brand ? pool.filter((p) => norm(p.marque) === brand) : [];
@@ -527,7 +551,7 @@ export function matchParts(parts, { machine = null, pieceAttendue = null, catalo
     );
 
     // Several references of that family written in the note: the office picks among them first.
-    if (fitted.length > 1) return open(item, writtenFirst([...narrowed, ...pool.filter((p) => !narrowed.includes(p)).sort(byRefOrder)]));
+    if (fitted.length > 1) return open(item, unique([...fitted.map((r) => r.part), ...narrowed, ...toOrder, ...pool.filter((p) => !narrowed.includes(p)).sort(byRefOrder)]));
 
     // A model number in the note ("pompe 107") settles it when only one candidate carries it.
     const numbers = tokens.filter((t) => /^\d{3}$/.test(t));
@@ -538,10 +562,10 @@ export function matchParts(parts, { machine = null, pieceAttendue = null, catalo
 
     if (narrowed.length === 1 && families.length === 1) return picked(item, narrowed[0]);
 
-    // 6. Several possible parts: never guess, the office confirms. Same brand first,
-    //    references written in the note but said to be ordered last.
+    // 6. Several possible parts: never guess, the office confirms. Same brand first; references
+    //    the note says are still to order come next, so they are never cut from the list.
     const others = sameBrand.length ? pool.filter((p) => !narrowed.includes(p)).sort(byRefOrder) : [];
-    return open(item, writtenLast([...narrowed, ...others]));
+    return open(item, unique([...narrowed, ...toOrder, ...others]));
   });
 }
 

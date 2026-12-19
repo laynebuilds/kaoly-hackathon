@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { db, jobContext } from "../src/data.js";
 import { matchParts, extractNote } from "../src/ai.js";
 import { computeDraft } from "../src/billing.js";
-import { billingParts, findRefsInText, isKgPart, mergePatchedParts, partQty } from "../src/parts.js";
+import { assignPartIds, billingParts, findRefsInText, isKgPart, mergePatchedParts, partQty } from "../src/parts.js";
 
 // The photo, as read back by the sheet reader (19 Dec, word for word).
 const FICHE_3 = `BRÉVANE FROID & CUISINE
@@ -113,10 +113,68 @@ test("a reference written for a part to order is not billed as fitted", () => {
   assert.ok(refill.candidates.some((c) => c.ref === "FLUID-UNI-107"));
 });
 
-test("a reference the extraction wrote but that is not in the note does not count", () => {
+test("a reference the extraction wrote but that is not in the note is never billed on its own word", () => {
   const [refill] = match([{ description: "FLUID-UNI-121 recharge fluide frigorigène", qty: 1 }], "Recharge de gaz faite, 1 kg.");
   assert.equal(refill.ref, null);
   assert.equal(refill.toConfirm, true);
+  assert.equal(refill.candidates[0].ref, "FLUID-UNI-121"); // offered first, the office decides
+});
+
+test("the planned part copied from the planning into the description is still the planned part", () => {
+  const c = jobContext("PLAN-2026-0073");
+  const [pump] = matchParts([{ description: "POMPE-GLA-107 pompe", qty: 1 }], { machine: c.machine, pieceAttendue: c.job.pieceAttendue, catalogue: db.catalogue, noteText: "Pompe remplacée, une heure dix, essais OK" });
+  assert.equal(pump.ref, "POMPE-GLA-107");
+  assert.equal(pump.toConfirm, false);
+});
+
+test("a reference cut by a line break on the photo still counts as written", () => {
+  const note = "Pièces fournies :\nPOMPE-GLA-\n114 | Pompe de vidange Glacéo | 1";
+  assert.deepEqual(findRefsInText(note, db.catalogue).map((r) => r.ref), ["POMPE-GLA-114"]);
+  const c = jobContext("PLAN-2026-0073");
+  const opts = { machine: c.machine, pieceAttendue: c.job.pieceAttendue, catalogue: db.catalogue };
+  // The extraction joined it back: the written reference wins over the planned POMPE-GLA-107.
+  assert.equal(matchParts([{ description: "POMPE-GLA-114 pompe de vidange", qty: 1 }], { ...opts, noteText: note })[0].ref, "POMPE-GLA-114");
+  // Other spellings the extraction may normalise.
+  for (const written of ["POMPE-GLA114", "POMPE/GLA/114", "POMPE GLA - 114"]) {
+    assert.equal(matchParts([{ description: "POMPE-GLA-114 pompe", qty: 1 }], { ...opts, noteText: `Pompe ${written} posée.` })[0].ref, "POMPE-GLA-114", written);
+  }
+});
+
+test("a written reference that disagrees with the planned part goes to the office, both offered", () => {
+  const c = jobContext("PLAN-2026-0073"); // planned POMPE-GLA-107
+  const [pump] = matchParts([{ description: "pompe", qty: 1 }], { machine: c.machine, pieceAttendue: c.job.pieceAttendue, catalogue: db.catalogue, noteText: "Pompe posée, essais OK.\nSur la fiche : POMPE-GLA-114." });
+  assert.equal(pump.ref, null);
+  assert.deepEqual(pump.candidates.slice(0, 2).map((x) => x.ref), ["POMPE-GLA-114", "POMPE-GLA-107"]);
+});
+
+test("the company's own 'to order' wording is never billed as fitted", () => {
+  const c = jobContext("PLAN-2026-0049"); // planned VEVAP-KAL-100
+  const opts = { machine: c.machine, pieceAttendue: c.job.pieceAttendue, catalogue: db.catalogue };
+  for (const second of [
+    "Le 2e ventilateur VEVAP-KAL-114 fatigue aussi. Pas en stock camion. Client prévenu, cder pièce.",
+    "Besoin ventilateur VEVAP-KAL-114, non dispo. Mise en sécurité, revisite.",
+    "Ventilateur VEVAP-KAL-114 commandé pour l'autre vitrine.",
+  ]) {
+    const [fan] = matchParts([{ description: "ventilateur évaporateur", qty: 1 }], { ...opts, noteText: `Ventilateur évaporateur reçu et posé, essais OK.\n${second}` });
+    assert.equal(fan.ref, "VEVAP-KAL-100", second);
+  }
+  for (const [line, toOrder] of [
+    ["VEVAP-KAL-114 pas en stock camion", true],
+    ["VEVAP-KAL-114 non disponible", true],
+    ["VEVAP-KAL-114 commandée", true],
+    ["Remplacement recommandé VEVAP-KAL-114", false],
+    ["REGUL-INO-100 Régulateur électronique / carte de commande", false],
+  ]) {
+    assert.equal(findRefsInText(line, db.catalogue)[0].toOrder, toOrder, line);
+  }
+});
+
+test("text shaped like a reference but not in the catalogue changes nothing", () => {
+  const c = jobContext("PLAN-2026-0145");
+  const opts = { machine: c.machine, pieceAttendue: c.job.pieceAttendue, catalogue: db.catalogue };
+  const withNote = matchParts([{ description: "pompe ref 107", qty: 1 }], { ...opts, noteText: "pompe ref 107 changee, essais ok, 1h" });
+  const without = matchParts([{ description: "pompe ref 107", qty: 1 }], opts);
+  assert.deepEqual(withNote.map((p) => [p.ref, p.toConfirm]), without.map((p) => [p.ref, p.toConfirm]));
 });
 
 test("two written references of the same family: the office chooses, both offered first", () => {
@@ -143,20 +201,46 @@ test("demo note unchanged: a pump on PLAN-2026-0073 still matches the planned pu
 });
 
 test("office and technician edits keep parts still to confirm", () => {
-  const matched = match(EXTRACTED, "Ventilateur changé VEVAP-FRI-100, recharge de gaz, 1h25.");
+  const matched = assignPartIds(match(EXTRACTED, "Ventilateur changé VEVAP-FRI-100, recharge de gaz, 1h25."));
+  assert.deepEqual(matched.map((p) => p.id), ["P1", "P2"]);
   // Unrelated edit (fan quantity): the refill to confirm stays.
-  let parts = mergePatchedParts(matched, [{ ref: "VEVAP-FRI-100", qty: 2 }], db.catalogue);
-  assert.equal(parts.length, 2);
-  assert.equal(parts[1].ref, null);
-  // Picking one of its candidates settles it, with the kilos the technician gave.
-  parts = mergePatchedParts(parts, [{ ref: "VEVAP-FRI-100", qty: 2 }, { ref: "FLUID-UNI-100", qty: 0.3 }], db.catalogue);
-  assert.deepEqual(parts.map((p) => [p.ref, p.qty]), [["VEVAP-FRI-100", 2], ["FLUID-UNI-100", 0.3]]);
+  let parts = mergePatchedParts(matched, [{ id: "P1", ref: "VEVAP-FRI-100", qty: 2 }], db.catalogue);
+  assert.deepEqual(parts.map((p) => [p.id, p.ref]), [["P1", "VEVAP-FRI-100"], ["P2", null]]);
+  // Picking a reference for it settles exactly that part, with the kilos the technician gave.
+  parts = mergePatchedParts(parts, [{ id: "P1", ref: "VEVAP-FRI-100", qty: 2 }, { ref: "FLUID-UNI-100", qty: 0.3, settles: "P2" }], db.catalogue);
+  assert.deepEqual(parts.map((p) => [p.id, p.ref, p.qty]), [["P1", "VEVAP-FRI-100", 2], ["P2", "FLUID-UNI-100", 0.3]]);
   assert.equal(parts[1].description, "recharge fluide frigorigène R452A");
-  // Leaving it out is an explicit choice.
-  const dismissed = mergePatchedParts(matched, [{ ref: "VEVAP-FRI-100", qty: 1 }], db.catalogue, ["recharge fluide frigorigène R452A"]);
+  // The same pick sent twice (double click) never becomes a second line.
+  const again = mergePatchedParts(parts, [{ id: "P1", ref: "VEVAP-FRI-100", qty: 2 }, { id: "P2", ref: "FLUID-UNI-100", qty: 0.3 }, { ref: "FLUID-UNI-100", qty: 0.3, settles: "P2" }], db.catalogue);
+  assert.equal(again.length, 2);
+  // Leaving it out is an explicit choice, by id.
+  const dismissed = mergePatchedParts(matched, [{ id: "P1", ref: "VEVAP-FRI-100", qty: 1 }], db.catalogue, ["P2"]);
   assert.deepEqual(dismissed.map((p) => p.ref), ["VEVAP-FRI-100"]);
+  // Older clients sending only { ref, qty } keep the matched part and the part to confirm.
+  const legacy = mergePatchedParts(matched, [{ ref: "VEVAP-FRI-100", qty: 3 }], db.catalogue);
+  assert.deepEqual(legacy.map((p) => [p.id, p.ref, p.qty]), [["P1", "VEVAP-FRI-100", 3], ["P2", null, 0.3]]);
   // Unknown references are refused.
   assert.throws(() => mergePatchedParts(matched, [{ ref: "FLUID-UNI-999", qty: 1 }], db.catalogue), (e) => e.status === 400);
+});
+
+test("two refills waiting: picking the second settles the second, not the first", () => {
+  const parts = assignPartIds([
+    { description: "VEVAP-FRI-100 ventilateur évaporateur", qty: 1, ref: "VEVAP-FRI-100", libelle: "x", prixVenteHt: 299.12, toConfirm: false, candidates: [] },
+    ...match([{ description: "recharge fluide frigorigène", qty: 0.3 }, { description: "recharge fluide frigorigène", qty: 0.5 }], "Deux recharges de gaz : 0,3 kg puis 0,5 kg."),
+  ]);
+  assert.deepEqual(parts.map((p) => [p.id, p.ref, p.qty]), [["P1", "VEVAP-FRI-100", 1], ["P2", null, 0.3], ["P3", null, 0.5]]);
+  const after = mergePatchedParts(parts, [{ id: "P1", ref: "VEVAP-FRI-100", qty: 1 }, { ref: "FLUID-UNI-107", qty: 0.5, settles: "P3" }], db.catalogue);
+  assert.deepEqual(after.map((p) => [p.id, p.ref, p.qty]), [["P1", "VEVAP-FRI-100", 1], ["P2", null, 0.3], ["P3", "FLUID-UNI-107", 0.5]]);
+  // Two waiting parts with the same wording: ignoring one leaves the other waiting.
+  const ignored = mergePatchedParts(parts, [{ id: "P1", ref: "VEVAP-FRI-100", qty: 1 }], db.catalogue, ["P2"]);
+  assert.deepEqual(ignored.map((p) => [p.id, p.ref, p.qty]), [["P1", "VEVAP-FRI-100", 1], ["P3", null, 0.5]]);
+  // A part added from the catalogue search is its own line and settles nothing.
+  const added = mergePatchedParts(parts, [{ id: "P1", ref: "VEVAP-FRI-100", qty: 1 }, { ref: "FLUID-UNI-100", qty: 1 }], db.catalogue);
+  assert.deepEqual(added.map((p) => [p.id, p.ref, p.qty]), [["P1", "VEVAP-FRI-100", 1], ["P2", null, 0.3], ["P3", null, 0.5], ["P4", "FLUID-UNI-100", 1]]);
+  // The bill: the two waiting refills stay listed as not billed, nothing vanishes.
+  const draft = draftFor(added);
+  assert.equal(draft.unresolvedParts.length, 2);
+  assert.deepEqual(draft.unresolvedParts.map((u) => u.qty), [0.3, 0.5]);
 });
 
 test("refrigerant is counted in kilos, other parts in whole units", () => {

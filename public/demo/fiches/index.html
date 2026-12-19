@@ -51,7 +51,7 @@ const FORMS = [
   { n: 1, job: "PLAN-2026-0073", title: "Ice machine, EHPAD kitchen", what: "Main demo. Contract expired, so everything is billed. Pump replaced, 1h10.", amount: "263,48 € HT" },
   { n: 4, job: "PLAN-2026-0006", title: "Display fridge, messy handwriting", what: "Untidy writing and a crossed-out word, still read correctly. Confort contract covers labour and leak check.", amount: "10,58 € HT" },
   { n: 2, job: "PLAN-2026-0068", title: "Dishwasher, hospital canteen", what: "Active Confort contract: travel and labour are free on a return visit, only the pump is billed.", amount: "114,44 € HT" },
-  { n: 3, job: "PLAN-2026-0189", title: "Fridge, gas leak, no contract", what: "No contract: full price, leak-check fee, and a warning to offer a contract.", amount: "632,12 € HT", warn: "Skip for now: the bill drops the 0,3 kg gas line written on the form. Should read 658,11 € HT once fixed." },
+  { n: 3, job: "PLAN-2026-0189", title: "Fridge, gas leak, no contract", what: "No contract: full price, leak-check fee, and a warning to offer a contract.", amount: "658,11 € HT" },
 ];
 document.getElementById("grid").innerHTML = FORMS.map((f) => {
   const img = `fiche-${f.n}-${f.job}.jpg`;

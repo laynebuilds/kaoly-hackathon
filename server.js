@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { store } from "./src/store.js";
 import { euro, frDate, round2 } from "./src/csv.js";
-import { billingParts, mergePatchedParts } from "./src/parts.js";
+import { assignPartIds, billingParts, mergePatchedParts } from "./src/parts.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const startedAt = new Date().toISOString();
@@ -102,12 +102,13 @@ async function analyse(jobId, text) {
     jobType: ctx.job.type,
   };
   const raw = await ai.extractNote(clean, hint);
-  const parts = ai.matchParts(raw.parts || [], {
+  // Each part gets a stable id (P1, P2...) so an office pick or dismissal names the exact part.
+  const parts = assignPartIds(ai.matchParts(raw.parts || [], {
     machine: ctx.machine,
     pieceAttendue: ctx.job.pieceAttendue || null,
     catalogue: db.catalogue,
     noteText: clean, // a reference written in the note wins over the wording
-  });
+  }));
   const extraction = {
     parts,
     durationMin: raw.durationMin ?? null,
@@ -353,7 +354,7 @@ app.patch("/api/submissions/:sid", h((req, res) => {
     // Matched parts come from the edit; parts still to confirm stay until picked or dismissed.
     const payload = Array.isArray(body.parts)
       ? body.parts
-      : (s.extraction.parts || []).filter((p) => p.ref).map((p) => ({ ref: p.ref, qty: p.qty }));
+      : (s.extraction.parts || []).filter((p) => p.ref).map((p) => ({ id: p.id, ref: p.ref, qty: p.qty }));
     s.extraction.parts = mergePatchedParts(s.extraction.parts, payload, db.catalogue, body.dismiss);
   }
   if (body.leakCheck !== undefined) s.extraction.leakCheck = Boolean(body.leakCheck);
@@ -382,10 +383,10 @@ app.post("/api/replay/:interventionId", h((req, res) => {
   if (!ctx || ctx.job.source !== "history") throw new HttpError(404, `Intervention passée ${req.params.interventionId} introuvable.`);
   const rec = ctx.job.recorded || {};
   const { db } = need("data");
-  const parts = (rec.parts || []).map((p) => {
+  const parts = assignPartIds((rec.parts || []).map((p) => {
     const part = db.catalogue.get(p.ref);
     return { description: part?.libelle || p.ref, qty: p.qty || 1, ref: part ? p.ref : null, libelle: part?.libelle || null, prixVenteHt: part?.prixVenteHt ?? null, toConfirm: !part, candidates: [] };
-  });
+  }));
   const extraction = {
     parts,
     durationMin: rec.durationMin ?? null,
