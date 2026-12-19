@@ -89,6 +89,11 @@ for (const [jobId, invoices] of db.invoicesByJob) {
   const draft = computeDraft(ctx, { parts: (rec.parts || []).filter((p) => db.catalogue.has(p.ref)), durationMin: rec.durationMin ?? null, leakCheck: ctx.job.type === "controle_fluide", resultat: rec.resultat ?? null, quoteNeeded: false }, lookups);
   collectDraft(draft);
 }
+// Note examples shown in the technician's text box, one per planned job.
+for (const job of listPlannedJobs()) {
+  const res = await fetch(`${base}/api/jobs/${job.id}`);
+  if (res.ok) add((await res.json()).context.noteExample);
+}
 console.log(`${uiCount} texts from the screens, ${templates.size - uiCount} from data and rules`);
 
 // 3. Translate what the server does not know yet (it writes the memory file).

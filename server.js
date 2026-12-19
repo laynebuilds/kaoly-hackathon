@@ -134,13 +134,34 @@ async function transcribeAudio(buffer, mime, language = "fr") {
 // Recorded technician voice notes used as demo shortcuts. Each one is tied to a
 // real planned job and goes through the same pipeline as a live recording.
 const DEMO_NOTES = [
-  { id: "note1", jobId: "PLAN-2026-0073", file: "note1_pompe.m4a", title: "Machine à glaçons : pompe remplacée" },
-  { id: "note2", jobId: "PLAN-2026-0166", file: "note2_compresseur.m4a", title: "Chambre froide négative : compresseur, R404A" },
-  { id: "note3", jobId: "PLAN-2026-0185", file: "note3_four.m4a", title: "Four : carte à commander, devis pour un neuf" },
-  { id: "note4", jobId: "PLAN-2026-0189", file: "note4_kevin.m4a", title: "Frigo de cuisine : note brouillonne" },
+  { id: "note1", jobId: "PLAN-2026-0073", file: "note1_pompe.m4a", title: "Machine à glaçons : pompe remplacée", example: "Pompe remplacée, une heure dix, essais OK" },
+  { id: "note2", jobId: "PLAN-2026-0166", file: "note2_compresseur.m4a", title: "Chambre froide négative : compresseur, R404A", example: "Compresseur mort, j'ai posé un compresseur neuf, même marque, deux heures. C'est du R404A, faudra prévoir autre chose." },
+  { id: "note3", jobId: "PLAN-2026-0185", file: "note3_four.m4a", title: "Four : carte à commander, devis pour un neuf", example: "Carte électronique HS, pièce à commander, je reviendrai. Four en fin de vie, faudrait un devis pour un neuf." },
+  { id: "note4", jobId: "PLAN-2026-0189", file: "note4_kevin.m4a", title: "Frigo de cuisine : note brouillonne", example: "Joint de porte changé, circuit regonflé, une demi-heure." },
 ];
-const demoPath = (note) => path.join(ROOT, "public", "demo", note.file);
-const demoNotes = () => DEMO_NOTES.filter((n) => fs.existsSync(demoPath(n)) && mods.data?.getJob(n.jobId));
+
+// A note example written for this very job: its expected part, its machine,
+// its kind of visit. Shown greyed in the technician's text box.
+function noteExample(ctx) {
+  const demo = DEMO_NOTES.find((n) => n.jobId === ctx.job.id);
+  if (demo) return `Ex. : ${demo.example}`;
+  const machine = (ctx.machine?.type || "machine").toLowerCase();
+  const part = ctx.job.pieceAttendue ? mods.data?.db.catalogue.get(ctx.job.pieceAttendue) : null;
+  // "Pompe de vidange Glacéo 107" -> "pompe de vidange"
+  const lowerFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+  const partName = part ? lowerFirst(part.libelle.replace(part.marque, "").replace(/\(.*?\)/g, "").replace(/\d+/g, "").replace(/\s+/g, " ").trim()) : null;
+  if (ctx.job.type === "preventive") return `Ex. : Visite préventive ${machine} faite, nettoyage et contrôles, une heure, rien à signaler`;
+  if (part?.famille === "FLUID") return "Ex. : Recharge de fluide faite, un kilo et demi, une heure, contrôle d'étanchéité fait";
+  if (partName) return `Ex. : Remplacement ${partName} fait, une heure dix, essais OK`;
+  if (ctx.job.isReturn) return `Ex. : Retour sur ${machine}, panne résolue, trois quarts d'heure, essais OK`;
+  // A first call-out: the usual part for this kind of machine.
+  const usual = /lave-vaisselle/.test(machine) ? "pompe de vidange remplacée"
+    : /four|plaque/.test(machine) ? "résistance remplacée"
+    : /hotte/.test(machine) ? "moteur d'extraction remplacé"
+    : /glaçons/.test(machine) ? "électrovanne remplacée"
+    : "ventilateur évaporateur remplacé";
+  return `Ex. : ${machine.charAt(0).toUpperCase()}${machine.slice(1)} en panne, ${usual}, une heure, essais OK`;
+}
 
 // Drafts the offer texts for the sales flags in the background; the office screen polls and shows them when ready.
 function draftOffers(submission) {
@@ -206,9 +227,9 @@ app.get("/health", (req, res) => {
 // ---- Technician side -------------------------------------------------------
 
 app.get("/api/jobs", h((req, res) => {
-  const { listPlannedJobs, db } = need("data");
+  const { listOpenPlannedJobs, db } = need("data");
   const submitted = store.submittedJobIds();
-  const all = listPlannedJobs();
+  const all = listOpenPlannedJobs(); // return visits already done in the history are left out
   const dates = [...new Set(all.map((j) => j.date))].sort();
   const techs = [...new Set(all.map((j) => j.technicien).filter(Boolean))].sort();
   const jobs = all
@@ -236,7 +257,7 @@ app.get("/api/jobs", h((req, res) => {
 app.get("/api/jobs/:id", h((req, res) => {
   const ctx = need("data").jobContext(req.params.id);
   if (!ctx) throw new HttpError(404, `Intervention ${req.params.id} introuvable.`);
-  res.json({ context: ctx });
+  res.json({ context: { ...ctx, noteExample: noteExample(ctx) } });
 }));
 
 app.post("/api/transcribe", express.raw({ type: () => true, limit: "25mb" }), h(async (req, res) => {

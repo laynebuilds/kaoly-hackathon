@@ -368,7 +368,7 @@ function renderJob(ctx, token) {
 
   /* --- inputs --- */
   const ta = h("textarea", {
-    class: "field", id: "note", rows: "6", placeholder: "Ex. : Pompe remplacée, une heure dix, essais OK",
+    class: "field", id: "note", rows: "6", placeholder: ctx.noteExample || "Ex. : Pompe remplacée, une heure dix, essais OK",
     oninput: () => { if (!ta.value.trim()) source = "text"; onTextChanged(); },
   });
   const micBtn = h("button", { class: "mic", type: "button", "aria-label": "Dicter le compte rendu", html: MIC_SVG, onclick: onMicTap });
