@@ -677,13 +677,18 @@ function renderJob(ctx, token) {
   /* --- demo voice note (only when the audio file exists on the server) --- */
   findDemoAudio(job.id).then((demo) => {
     if (!demo || !alive()) return;
-    const player = h("audio", { controls: true, preload: "auto", src: demo.url, hidden: true });
-    // Load the note into memory once: Safari then plays it from memory instead of stalling on a
-    // stream at 00:00, and the same bytes go to transcription.
+    // Playback uses a plain PCM WAV copy loaded into memory before any click (Safari stalled at 00:00
+    // streaming the m4a); transcription keeps the original m4a, so the text does not change.
+    const wavUrl = demo.url.replace(/\.m4a$/i, ".wav");
+    const player = h("audio", { controls: true, preload: "auto", src: wavUrl, hidden: true });
+    let memUrl = null;
+    fetch(wavUrl).then((r) => (r.ok ? r.blob() : null)).then((b) => {
+      if (!alive()) return;
+      if (!b) { if (player.paused) player.src = demo.url; return; }
+      memUrl = URL.createObjectURL(b);
+      if (player.paused) player.src = memUrl;
+    }).catch(() => {});
     const blobReady = fetch(demo.url).then((r) => (r.ok ? r.blob() : null)).catch(() => null);
-    blobReady.then((blob) => {
-      if (blob && alive() && player.paused) player.src = URL.createObjectURL(blob);
-    });
     const link = h("button", { class: "linkbtn", type: "button", onclick: runDemo }, "Note de démo");
     demoBox.replaceChildren(link, player);
     demoBox.hidden = false;
@@ -692,7 +697,8 @@ function renderJob(ctx, token) {
       if (busy || micState !== "idle") return;
       busy = true; refresh();
       player.hidden = false;
-      if (player.readyState > 0) { try { player.currentTime = 0; } catch { /* not seekable yet */ } }
+      if (memUrl && player.src !== memUrl) player.src = memUrl;
+      else if (player.readyState > 0) { try { player.currentTime = 0; } catch { /* not seekable yet */ } }
       player.play().catch(() => {});
       say(spinnerLine("Transcription de la note de démo..."));
       try {
