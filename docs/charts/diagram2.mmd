@@ -1,0 +1,16 @@
+flowchart LR
+    JOB["Today's jobs<br/>joined Paris + Lyon CRM"]:::code
+    VOICE["Technician speaks<br/>typed-text fallback"]:::human
+    STT["French speech-to-text"]:::ai
+    EXTRACT["Claude extracts JSON<br/>parts, duration, result"]:::ai
+    BILL["Coded billing rules<br/>rate card + contract terms"]:::code
+    WARR["Warranty + flags<br/>no-contract, F-gas, R404A"]:::code
+    GUARD["Over-billing hard block<br/>covered lines removed"]:::code
+    APPROVE["Office one-tap approval<br/>edits recompute via rules"]:::human
+    EXPORT["Sage / EBP import file"]:::code
+
+    JOB --> VOICE --> STT --> EXTRACT --> BILL --> WARR --> GUARD --> APPROVE --> EXPORT
+
+    classDef ai fill:#7c3aed,stroke:#5b21b6,color:#ffffff
+    classDef code fill:#0e7490,stroke:#155e75,color:#ffffff
+    classDef human fill:#d97706,stroke:#92400e,color:#ffffff

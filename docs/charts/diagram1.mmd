@@ -1,0 +1,51 @@
+flowchart TD
+    subgraph RES["1 · Research — morning"]
+        RAW["20 raw French exports<br/>CSV + JSONL, Paris + Lyon"]:::code
+        SUB["Parallel Claude subagents<br/>Python data analysis"]:::ai
+        INT["15 staff interviews<br/>claims vs data"]:::human
+        FIND["Quantified money leaks<br/>renewals 72% vs 17%, €528k quotes"]:::code
+        RAW --> SUB --> FIND
+        INT --> FIND
+    end
+
+    subgraph STRAT["2 · Strategy — the core of our approach"]
+        ADV["Our proprietary advisor engine —<br/>purpose-built to gut and re-architect<br/>service businesses, distilled from operators<br/>who've scaled past $100M/yr"]:::ai
+        FACT["Adversarial fact-check of every recommendation<br/>against our own data and French law"]:::human
+        REJ["Advice REJECTED when reality disagreed:<br/>annual prepay already existed, 60-day<br/>payment-term limit, weekend ops out"]:::human
+        KEEP["Advice adopted:<br/>offer design + pricing structure"]:::human
+        ADV --> FACT
+        FACT --> REJ
+        FACT --> KEEP
+    end
+
+    subgraph REV["3 · Adversarial review"]
+        R1["Claude Fable 5.1<br/>independent critique"]:::ai
+        R2["GPT-6.3-Astra via Codex<br/>reproduced our numbers"]:::ai
+        FIX["Corrections adopted<br/>two-tier story, simpler demo"]:::human
+        R1 --> FIX
+        R2 --> FIX
+    end
+
+    SPEC["BUILD_SPEC.md<br/>blocks 0 to 5, 7 acceptance tests"]:::human
+
+    subgraph BUILD["4 · Build"]
+        AGENTS["Engineer + coding agents<br/>app built to spec"]:::ai
+        RULES["Deterministic billing engine<br/>hand-coded, no LLM"]:::code
+    end
+
+    subgraph TEST["5 · Test"]
+        ACC["Acceptance tests<br/>on real jobs"]:::code
+        REPLAY["Historical-case replay endpoint<br/>LY26-5271 wrong €86 line blocked"]:::code
+    end
+
+    DEPLOY["Hosted public URL<br/>incognito-tested, demo recorded"]:::human
+
+    FIND --> ADV
+    KEEP --> R1
+    KEEP --> R2
+    FIX --> SPEC --> AGENTS --> RULES
+    RULES --> ACC --> REPLAY --> DEPLOY
+
+    classDef ai fill:#7c3aed,stroke:#5b21b6,color:#ffffff
+    classDef code fill:#0e7490,stroke:#155e75,color:#ffffff
+    classDef human fill:#d97706,stroke:#92400e,color:#ffffff

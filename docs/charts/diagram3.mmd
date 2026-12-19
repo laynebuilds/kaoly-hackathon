@@ -1,0 +1,51 @@
+flowchart TD
+    subgraph FE["Front end — static, French, phone-first"]
+        TECH["tech.html<br/>technician view"]:::code
+        OFFICE["office.html<br/>office approval view"]:::code
+        ESM["Plain ES modules<br/>no framework"]:::code
+        TECH --- ESM
+        OFFICE --- ESM
+    end
+
+    subgraph API["JSON API — same host"]
+        JOBS["GET /api/jobs<br/>GET /api/jobs/:id<br/>joined context: job + client + machine<br/>+ contract + coverage + invoices"]:::code
+        PREVIEW["POST /api/jobs/:id/preview<br/>POST /api/jobs/:id/submit<br/>text in → extraction + draft out"]:::code
+        TRANS["POST /api/transcribe<br/>French STT"]:::ai
+        OCR["POST /api/ocr<br/>paper-sheet photo"]:::ai
+        QUEUE["GET /api/queue<br/>submissions + counter<br/>counter counts approved only"]:::code
+        PATCHSUB["PATCH /api/submissions/:id"]:::code
+        REPLAYEP["POST /api/replay/:jobId<br/>replays a real historical case"]:::code
+        NOTES["GET /api/demo-notes<br/>pre-recorded voice notes"]:::code
+    end
+
+    STORE["Joined in-memory store built at startup<br/>from the 20 raw Paris + Lyon exports<br/>handles Lyon semicolon delimiter,<br/>UTF-8 BOM, French decimals"]:::code
+
+    subgraph AILAYER["AI layer"]
+        STT3["French speech-to-text"]:::ai
+        EXTRACT3["Claude extraction to structured JSON<br/>parts matched to catalogue refs<br/>ambiguous → marked à confirmer"]:::ai
+    end
+
+    ENGINE["Deterministic billing engine<br/>2026 rate card + contract terms<br/>every line carries its rule text<br/>over-billing guard hard-blocks covered lines"]:::code
+
+    APPROVAL["Human approval queue<br/>office reviews, edits, approves"]:::human
+
+    EXPORT3["Sage / EBP-shaped CSV export"]:::code
+
+    FE --> API
+    JOBS --> STORE
+    PREVIEW --> STORE
+    REPLAYEP --> STORE
+    QUEUE --> STORE
+    TRANS --> STT3
+    OCR --> EXTRACT3
+    STT3 --> EXTRACT3
+    PREVIEW --> EXTRACT3
+    EXTRACT3 --> ENGINE
+    STORE --> ENGINE
+    ENGINE --> APPROVAL
+    PATCHSUB --> APPROVAL
+    APPROVAL --> EXPORT3
+
+    classDef ai fill:#7c3aed,stroke:#5b21b6,color:#ffffff
+    classDef code fill:#0e7490,stroke:#155e75,color:#ffffff
+    classDef human fill:#d97706,stroke:#92400e,color:#ffffff
