@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PORT = 4890;
+const PORT = 4890 + (process.pid % 97); // own port per run, so parallel runs never share a server
 const base = `http://localhost:${PORT}`;
 let child;
 
