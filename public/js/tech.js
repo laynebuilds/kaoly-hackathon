@@ -270,8 +270,9 @@ function pickRecorderMime() {
   }
   return "";
 }
-const transcribe = (blob, type) =>
-  api("/api/transcribe", { method: "POST", headers: { "Content-Type": type || "audio/webm" }, body: blob }, 60000);
+// "live" recordings follow the screen language; recorded demo notes are always French.
+const transcribe = (blob, type, live = false) =>
+  api(live && document.documentElement.lang === "en" ? "/api/transcribe?lang=en" : "/api/transcribe", { method: "POST", headers: { "Content-Type": type || "audio/webm" }, body: blob }, 60000);
 
 // Looks for a recorded demo voice note tied to this job. Resolves to { url, type } or null.
 function findDemoAudio(jobId) {
@@ -508,7 +509,7 @@ function renderJob(ctx, token) {
     if (SR) {
       try {
         const recog = new SR();
-        recog.lang = "fr-FR";
+        recog.lang = document.documentElement.lang === "en" ? "en-US" : "fr-FR";
         recog.continuous = true;
         recog.interimResults = true;
         recog.onresult = (ev) => {
@@ -612,7 +613,7 @@ function renderJob(ctx, token) {
     const send = async () => {
       say(spinnerLine(spoken ? "Vérification de la transcription..." : "Transcription en cours..."));
       try {
-        const data = await transcribe(blob, s.mime);
+        const data = await transcribe(blob, s.mime, true);
         if (!alive()) return;
         const text = String((data && data.text) || "").trim();
         // The server transcript is better: it replaces the browser dictation, unless the note was edited meanwhile

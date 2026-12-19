@@ -25,7 +25,8 @@ export async function POST(request) {
   if (buffer.length > MAX_BYTES) return json(413, { error: "Enregistrement trop long. Gardez la note sous une minute." });
   const mime = (request.headers.get("content-type") || "audio/webm").split(";")[0];
   try {
-    const { text } = await transcribe(buffer, mime);
+    const language = new URL(request.url).searchParams.get("lang") === "en" ? "en" : "fr";
+    const { text } = await transcribe(buffer, mime, language);
     return json(200, { text });
   } catch (err) {
     return json(err.status || 502, { error: err.message || "Transcription impossible pour le moment." });

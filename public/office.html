@@ -39,6 +39,7 @@
   <button class="tab" role="tab" data-tab="devis" aria-selected="false">Devis</button>
   <button class="tab" role="tab" data-tab="impayes" aria-selected="false">Impayés</button>
   <button class="tab" role="tab" data-tab="envois" aria-selected="false">Envois</button>
+  <button class="tab" role="tab" data-tab="preuve" aria-selected="false">Preuve</button>
 </nav>
 
 <main>
@@ -53,6 +54,7 @@
             <input class="input input-small" id="replay-id" type="text" placeholder="Autre n° d'intervention" spellcheck="false">
             <button class="btn btn-small" type="submit">Rejouer</button>
           </form>
+          <div class="demo-notes" id="demo-notes" hidden></div>
         </div>
         <div class="notice" id="queue-error" hidden></div>
         <div class="queue-list" id="queue-list">
@@ -69,8 +71,10 @@
   <section class="panel" data-panel="devis" role="tabpanel" hidden></section>
   <section class="panel" data-panel="impayes" role="tabpanel" hidden></section>
   <section class="panel" data-panel="envois" role="tabpanel" hidden></section>
+  <section class="panel" data-panel="preuve" role="tabpanel" hidden></section>
 </main>
 
+<script src="/js/i18n.js" defer></script>
 <script type="module" src="/js/office.js"></script>
 </body>
 </html>

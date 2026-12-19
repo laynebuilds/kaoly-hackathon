@@ -12,6 +12,7 @@ const TAB_MODULES = {
   devis: "/js/tab-quotes.js",
   impayes: "/js/tab-payments.js",
   envois: "/js/tab-outbox.js",
+  preuve: "/js/tab-score.js",
 };
 
 const state = {
@@ -1241,6 +1242,49 @@ async function replay(id, button) {
   }
 }
 
+/* ---------- recorded voice notes (demo shortcuts, real pipeline) ---------- */
+
+let demoPlayer = null;
+
+async function runDemoNote(note, button) {
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = "Écoute et analyse en cours…";
+  showQueueError(null);
+  try {
+    if (demoPlayer) demoPlayer.pause();
+    demoPlayer = new Audio(note.audioUrl);
+    demoPlayer.play().catch(() => {});
+    const data = await api(`/api/demo-notes/${encodeURIComponent(note.id)}/run`, { method: "POST" });
+    state.lastWriteAt = performance.now();
+    if (!data.submission) throw new Error("Réponse du serveur incomplète.");
+    state.loaded = true;
+    upsertQueue(data.submission);
+    select(data.submission.id);
+    renderQueue(true);
+    poll();
+  } catch (err) {
+    showQueueError(`Note vocale impossible à traiter : ${err.message}`);
+  } finally {
+    button.disabled = false;
+    button.textContent = label;
+  }
+}
+
+async function loadDemoNotes() {
+  const box = $("#demo-notes");
+  if (!box) return;
+  try {
+    const { notes } = await api("/api/demo-notes");
+    if (!notes?.length) return;
+    box.replaceChildren(
+      h("p", { class: "demo-notes-title" }, "Notes vocales enregistrées (vrai traitement)"),
+      ...notes.map((note) => h("button", { class: "btn btn-small", type: "button", title: `${note.clientNom} · ${note.jobId}`, onclick: (e) => runDemoNote(note, e.currentTarget) }, note.title)),
+    );
+    box.hidden = false;
+  } catch { /* shortcuts are optional */ }
+}
+
 /* ---------- tabs and URL hash ---------- */
 
 function parseHash() {
@@ -1310,6 +1354,7 @@ function init() {
   }
   window.addEventListener("hashchange", applyHash);
   $("#replay-demo").addEventListener("click", (e) => replay(DEMO_REPLAY_ID, e.currentTarget));
+  loadDemoNotes();
   $("#replay-form").addEventListener("submit", (e) => {
     e.preventDefault();
     replay($("#replay-id").value, e.currentTarget.querySelector("button"));

@@ -126,10 +126,10 @@ async function sttFailure(res, keyName) {
 }
 
 // ElevenLabs Scribe: POST multipart /v1/speech-to-text (fields model_id, file, language_code), header xi-api-key.
-async function sttElevenLabs(key, bytes, type) {
+async function sttElevenLabs(key, bytes, type, language = "fr") {
   const form = new FormData();
   form.append("model_id", process.env.STT_MODEL || STT_MODEL_DEFAULT);
-  form.append("language_code", "fr");
+  form.append("language_code", language);
   form.append("tag_audio_events", "false");
   form.append("file", new Blob([bytes], { type }), `note.${AUDIO_EXT[type] || "webm"}`);
   const res = await sttFetch("https://api.elevenlabs.io/v1/speech-to-text", {
@@ -143,10 +143,10 @@ async function sttElevenLabs(key, bytes, type) {
 }
 
 // OpenAI: POST multipart /v1/audio/transcriptions (fields file, model, language ISO-639-1, response_format), Bearer key.
-async function sttOpenAI(key, bytes, type) {
+async function sttOpenAI(key, bytes, type, language = "fr") {
   const form = new FormData();
   form.append("model", process.env.OPENAI_STT_MODEL || "gpt-4o-transcribe");
-  form.append("language", "fr");
+  form.append("language", language);
   form.append("response_format", "json");
   form.append("file", new Blob([bytes], { type }), `note.${AUDIO_EXT[type] || "webm"}`);
   const res = await sttFetch("https://api.openai.com/v1/audio/transcriptions", {
@@ -160,10 +160,10 @@ async function sttOpenAI(key, bytes, type) {
 }
 
 // Deepgram prerecorded: POST /v1/listen with the raw audio as body, options in the query, header "Token <key>".
-async function sttDeepgram(key, bytes, type) {
+async function sttDeepgram(key, bytes, type, language = "fr") {
   const query = new URLSearchParams({
     model: process.env.DEEPGRAM_STT_MODEL || "nova-3",
-    language: "fr",
+    language,
     smart_format: "true",
   });
   const res = await sttFetch(`https://api.deepgram.com/v1/listen?${query}`, {
@@ -194,13 +194,13 @@ export function sttProvider() {
  * @param {string} mimeType e.g. "audio/webm;codecs=opus"
  * @returns {Promise<{ text: string }>}
  */
-export async function transcribe(buffer, mimeType) {
+export async function transcribe(buffer, mimeType, language = "fr") {
   const provider = STT_PROVIDERS.find((p) => process.env[p.env]);
   if (!provider) throw aiError("Transcription vocale indisponible : aucune clé configurée.", 503, "NO_STT_KEY");
   const bytes = buffer instanceof ArrayBuffer ? new Uint8Array(buffer) : buffer;
   if (!bytes || !bytes.length) throw aiError("Enregistrement audio vide.", 400, "EMPTY_INPUT");
   const type = String(mimeType || "").split(";")[0].trim().toLowerCase() || "audio/webm";
-  const text = await provider.run(process.env[provider.env], bytes, type);
+  const text = await provider.run(process.env[provider.env], bytes, type, language === "en" ? "en" : "fr");
   return { text: String(text ?? "").replace(/\s+/g, " ").trim() };
 }
 
@@ -246,6 +246,8 @@ Champs :
 - leakCheck : true seulement s'il dit avoir réalisé le contrôle d'étanchéité réglementaire. Une recharge de fluide n'est pas un contrôle d'étanchéité.
 - returnNeeded : true si un retour est nécessaire ou annoncé ("je reviendrai", "faut repasser", pièce à commander).
 - uncertain : noms des champs que la note laisse flous ou muets alors qu'ils comptent. Un booléen simplement non évoqué vaut false et n'est pas incertain.
+
+La note peut aussi être en anglais (testeurs non francophones) : tu la comprends de la même façon, et tu écris toujours "description" et "remarks" en français ("pump replaced" donne la pièce "pompe", "door seal" donne "joint de porte", "topped up the gas" donne "recharge fluide frigorigène").
 
 Vocabulaire : "HS", "mort", "cramé", "naze" = en panne. "taf", "boulot" = travail. "le camion" = le stock du véhicule.
 

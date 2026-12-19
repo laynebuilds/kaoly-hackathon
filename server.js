@@ -1,6 +1,7 @@
 // "Parle, c'est facturé" : one small server.
 // Voice or text note -> extraction (AI) -> billing rules (plain code) -> office approval.
 import express from "express";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { store } from "./src/store.js";
@@ -12,7 +13,7 @@ const startedAt = new Date().toISOString();
 // Feature modules load independently so one broken module never takes the site down.
 const mods = {};
 const modErrors = {};
-for (const name of ["data", "billing", "ai", "extras"]) {
+for (const name of ["data", "billing", "ai", "extras", "score", "translate"]) {
   try {
     mods[name] = await import(`./src/${name}.js`);
   } catch (err) {
@@ -117,6 +118,29 @@ async function analyse(jobId, text) {
   return { ctx, extraction, draft, text: clean };
 }
 
+// Speech to text. Without a local speech key, the audio goes to the front door that holds one.
+async function transcribeAudio(buffer, mime, language = "fr") {
+  const ai = need("ai");
+  if (ai.sttProvider && !ai.sttProvider() && process.env.STT_PROXY_URL) {
+    const upstream = await fetch(`${process.env.STT_PROXY_URL}?lang=${language}`, { method: "POST", headers: { "content-type": mime }, body: buffer });
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok || !data.text) throw new HttpError(upstream.status >= 400 ? upstream.status : 502, data.error || "Transcription impossible pour le moment.");
+    return data.text;
+  }
+  return (await ai.transcribe(buffer, mime, language)).text;
+}
+
+// Recorded technician voice notes used as demo shortcuts. Each one is tied to a
+// real planned job and goes through the same pipeline as a live recording.
+const DEMO_NOTES = [
+  { id: "note1", jobId: "PLAN-2026-0073", file: "note1_pompe.m4a", title: "Machine à glaçons : pompe remplacée" },
+  { id: "note2", jobId: "PLAN-2026-0166", file: "note2_compresseur.m4a", title: "Chambre froide négative : compresseur, R404A" },
+  { id: "note3", jobId: "PLAN-2026-0185", file: "note3_four.m4a", title: "Four : carte à commander, devis pour un neuf" },
+  { id: "note4", jobId: "PLAN-2026-0189", file: "note4_kevin.m4a", title: "Frigo de cuisine : note brouillonne" },
+];
+const demoPath = (note) => path.join(ROOT, "public", "demo", note.file);
+const demoNotes = () => DEMO_NOTES.filter((n) => fs.existsSync(demoPath(n)) && mods.data?.getJob(n.jobId));
+
 // Drafts the offer texts for the sales flags in the background; the office screen polls and shows them when ready.
 function draftOffers(submission) {
   const ai = mods.ai;
@@ -149,9 +173,9 @@ app.use(express.json({ limit: "2mb" }));
 
 // The site has no login, so every call that costs money (AI or speech) is
 // capped per visitor and per day, and in total.
-const AI_PATHS = /^\/api\/(transcribe|ocr|jobs\/[^/]+\/(preview|submit)|renewals\/[^/]+\/draft|quotes\/draft|payments\/[^/]+\/(reminder|handoff))$/;
-const IP_DAILY_LIMIT = Number(process.env.IP_DAILY_LIMIT) || 400;
-const GLOBAL_DAILY_LIMIT = Number(process.env.GLOBAL_DAILY_LIMIT) || 5000;
+const AI_PATHS = /^\/api\/(transcribe|ocr|translate|demo-notes\/[^/]+\/run|jobs\/[^/]+\/(preview|submit)|renewals\/[^/]+\/draft|quotes\/draft|payments\/[^/]+\/(reminder|handoff))$/;
+const IP_DAILY_LIMIT = Number(process.env.IP_DAILY_LIMIT) || 1500;
+const GLOBAL_DAILY_LIMIT = Number(process.env.GLOBAL_DAILY_LIMIT) || 8000;
 const usage = { day: today(), total: 0, perIp: new Map() };
 app.use((req, res, next) => {
   if (req.method !== "POST" || !AI_PATHS.test(req.path)) return next();
@@ -217,15 +241,7 @@ app.get("/api/jobs/:id", h((req, res) => {
 app.post("/api/transcribe", express.raw({ type: () => true, limit: "25mb" }), h(async (req, res) => {
   if (!Buffer.isBuffer(req.body) || !req.body.length) throw new HttpError(400, "Aucun enregistrement reçu.");
   const mime = (req.headers["content-type"] || "audio/webm").split(";")[0];
-  const ai = need("ai");
-  // Without a local speech key, hand the audio to the front door that holds one.
-  if (ai.sttProvider && !ai.sttProvider() && process.env.STT_PROXY_URL) {
-    const upstream = await fetch(process.env.STT_PROXY_URL, { method: "POST", headers: { "content-type": mime }, body: req.body });
-    const data = await upstream.json().catch(() => ({ error: "Transcription impossible pour le moment." }));
-    return res.status(upstream.status).json(data);
-  }
-  const { text } = await ai.transcribe(req.body, mime);
-  res.json({ text });
+  res.json({ text: await transcribeAudio(req.body, mime, req.query.lang === "en" ? "en" : "fr") });
 }));
 
 app.post("/api/ocr", express.raw({ type: () => true, limit: "15mb" }), h(async (req, res) => {
@@ -240,11 +256,11 @@ app.post("/api/jobs/:id/preview", h(async (req, res) => {
   res.json({ extraction, draft });
 }));
 
-app.post("/api/jobs/:id/submit", h(async (req, res) => {
-  const { ctx, extraction, draft, text } = await analyse(req.params.id, req.body?.text);
+async function submitNote(jobId, noteText, source) {
+  const { ctx, extraction, draft, text } = await analyse(jobId, noteText);
   const submission = store.addSubmission({
     jobId: ctx.job.id,
-    source: ["voice", "text", "photo"].includes(req.body?.source) ? req.body.source : "text",
+    source: ["voice", "text", "photo"].includes(source) ? source : "text",
     text,
     status: "pending",
     approvedAt: null,
@@ -256,7 +272,26 @@ app.post("/api/jobs/:id/submit", h(async (req, res) => {
     sms: smsPreview(ctx, draft),
   });
   draftOffers(submission);
-  res.json({ submission });
+  return submission;
+}
+
+app.post("/api/jobs/:id/submit", h(async (req, res) => {
+  res.json({ submission: await submitNote(req.params.id, req.body?.text, req.body?.source) });
+}));
+
+app.get("/api/demo-notes", h((req, res) => {
+  res.json({ notes: demoNotes().map((n) => {
+    const job = mods.data.getJob(n.jobId);
+    return { id: n.id, jobId: n.jobId, title: n.title, audioUrl: `/demo/${n.file}`, audioType: "audio/mp4", clientNom: job.clientNom, date: job.date };
+  }) });
+}));
+
+// Runs a recorded voice note end to end: speech to text, extraction, rules, office queue.
+app.post("/api/demo-notes/:id/run", h(async (req, res) => {
+  const note = demoNotes().find((n) => n.id === req.params.id);
+  if (!note) throw new HttpError(404, "Note de démonstration introuvable.");
+  const text = await transcribeAudio(fs.readFileSync(demoPath(note)), "audio/mp4");
+  res.json({ text, submission: await submitNote(note.jobId, text, "voice") });
 }));
 
 // ---- Office side -----------------------------------------------------------
@@ -393,6 +428,17 @@ app.get("/api/export.csv", h((req, res) => {
   res.send(`﻿${rows.join("\r\n")}\r\n`);
 }));
 
+// English view: the screens are written in French and translated on demand.
+app.post("/api/translate", h(async (req, res) => {
+  const texts = Array.isArray(req.body?.texts) ? req.body.texts.slice(0, 80).map((t) => String(t).slice(0, 1500)) : [];
+  res.json({ translations: await need("translate").translateTexts(texts) });
+}));
+
+// Proof score: every past invoice replayed through the rules.
+app.get("/api/score", h(async (req, res) => {
+  res.json(await need("score").getScore(today()));
+}));
+
 app.get("/api/outbox", h((req, res) => {
   res.json({ entries: store.outbox.list() });
 }));
@@ -422,4 +468,8 @@ app.use("/api", (req, res) => res.status(404).json({ error: "Adresse inconnue." 
 app.use(express.static(path.join(ROOT, "public"), { extensions: ["html"] }));
 
 const port = Number(process.env.PORT) || 3000;
-app.listen(port, "0.0.0.0", () => console.log(`Parle, c'est facturé : http://localhost:${port}`));
+app.listen(port, "0.0.0.0", () => {
+  console.log(`Parle, c'est facturé : http://localhost:${port}`);
+  // Warm the proof score in the background so the first visitor does not wait.
+  mods.score?.getScore(today()).catch((err) => console.error(`[score] ${err.message}`));
+});
