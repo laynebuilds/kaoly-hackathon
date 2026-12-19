@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demo paper forms · Parle, c'est facturé</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #000; background: #fff; }
+  header { background: #000; color: #fff; border-bottom: 4px solid #FFD400; padding: 18px 20px; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .3px; text-transform: uppercase; }
+  header p { margin: 4px 0 0; color: #ddd; font-size: 14px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  .how { border: 2px solid #000; border-radius: 10px; padding: 14px 18px; margin: 0 0 24px; }
+  .how h2 { margin: 0 0 6px; font-size: 16px; text-transform: uppercase; }
+  .how ol { margin: 0; padding-left: 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+  .card { border: 2px solid #000; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; border-bottom: 2px solid #000; background: #6d5a48; }
+  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .body h3 { margin: 0; font-size: 17px; }
+  .muted { color: #444; font-size: 14px; }
+  .amount { font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .warn { background: #FFF4B3; border: 1px solid #000; border-radius: 6px; padding: 6px 8px; font-size: 13px; }
+  .btns { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
+  .btns a { flex: 1; text-align: center; text-decoration: none; font-weight: 700; font-size: 14px; padding: 12px 10px; border: 2px solid #000; border-radius: 8px; color: #000; min-height: 48px; }
+  .btns a.primary { background: #FFD400; }
+  a:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Demo paper forms</h1>
+  <p>Photos of filled-in Lyon job sheets ("fiches papier") for real jobs on the schedule. Synthetic data.</p>
+</header>
+<main>
+  <section class="how">
+    <h2>How to demo</h2>
+    <ol>
+      <li>Tap <b>Open the job</b> on a form below (it opens the technician screen for that exact job).</li>
+      <li>Tap <b>Photo de la fiche papier</b>. Either pick the downloaded form, or show this page on another screen and take a photo of the form with the phone.</li>
+      <li>Wait for "Lecture de la fiche", check the text that appears, then tap <b>Analyser</b>.</li>
+    </ol>
+  </section>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+const FORMS = [
+  { n: 1, job: "PLAN-2026-0073", title: "Ice machine, EHPAD kitchen", what: "Main demo. Contract expired, so everything is billed. Pump replaced, 1h10.", amount: "263,48 € HT" },
+  { n: 4, job: "PLAN-2026-0006", title: "Display fridge, messy handwriting", what: "Untidy writing and a crossed-out word, still read correctly. Confort contract covers labour and leak check.", amount: "10,58 € HT" },
+  { n: 2, job: "PLAN-2026-0068", title: "Dishwasher, hospital canteen", what: "Active Confort contract: travel and labour are free on a return visit, only the pump is billed.", amount: "114,44 € HT" },
+  { n: 3, job: "PLAN-2026-0189", title: "Fridge, gas leak, no contract", what: "No contract: full price, leak-check fee, and a warning to offer a contract.", amount: "632,12 € HT", warn: "Skip for now: the bill drops the 0,3 kg gas line written on the form. Should read 658,11 € HT once fixed." },
+];
+document.getElementById("grid").innerHTML = FORMS.map((f) => {
+  const img = `fiche-${f.n}-${f.job}.jpg`;
+  return `<article class="card">
+    <a href="${img}" target="_blank"><img src="${img}" alt="Paper form ${f.n} for job ${f.job}" loading="lazy"></a>
+    <div class="body">
+      <h3>${f.title}</h3>
+      <div class="muted">Job ${f.job}</div>
+      <div class="muted">${f.what}</div>
+      <div>Expected bill: <span class="amount">${f.amount}</span></div>
+      ${f.warn ? `<div class="warn">${f.warn}</div>` : ""}
+      <div class="btns">
+        <a class="primary" href="/tech.html?job=${f.job}">Open the job</a>
+        <a href="${img}" download>Download form</a>
+      </div>
+    </div>
+  </article>`;
+}).join("");
+</script>
+</body>
+</html>
