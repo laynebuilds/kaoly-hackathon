@@ -26,6 +26,27 @@ export const FLUID_GWP = { R404A: 3922, R134A: 1430, R452A: 2140, R449A: 1397, R
 const REGION_LABEL = { IDF: "Île-de-France", LYON: "Lyon" };
 const TIERS = ["Essentiel", "Confort", "Premium"];
 
+// Preventive visits included per contract year (conditions_contrats_2026.md, "Visites préventives").
+export const PREVENTIVE_VISITS_PER_YEAR = { Essentiel: 1, Confort: 2, Premium: 2 };
+
+/**
+ * A preventive visit beyond what the formula includes this contract year. The contract only pays
+ * for the included visits, so an extra one is billed at the 2026 grid. ctx.preventive comes from data.js.
+ */
+function extraPreventive(ctx, cov) {
+  const job = ctx.job || {};
+  const p = ctx.preventive;
+  if (job.type !== "preventive" || !cov.active || !p || !Array.isArray(p.done)) return null;
+  const allowed = PREVENTIVE_VISITS_PER_YEAR[cov.formule];
+  if (!allowed || p.done.length < allowed) return null;
+  const many = p.done.length > 1;
+  const done = p.done.map((v) => `${frDate(v.date)} (${v.id})`).join(", ");
+  const why =
+    `visite préventive n°${p.done.length + 1} de l'année contractuelle (du ${frDate(p.yearStart)} au ${frDate(p.yearEnd)}) : ` +
+    `la formule ${cov.formule} en inclut ${allowed} par an, déjà faite${many ? "s les" : " le"} ${done}`;
+  return { allowed, why };
+}
+
 // ---------- small helpers ----------
 
 const norm = (s) =>
@@ -158,6 +179,10 @@ function travelLine(ctx, cov, region, absent) {
       `Retour${origin} : le déplacement d'un retour n'est jamais refacturé, pour aucun client. C'est une règle tarifaire, pas un avantage du contrat. ${notBilled}`
     );
   }
+  const extra = absent ? null : extraPreventive(ctx, cov);
+  if (extra) {
+    return mk(true, false, `${cov.status}, ${extra.why}. Visite en plus facturée à la grille : forfait ${REGION_LABEL[region]} ${euro(price)}.`);
+  }
   if (cov.active) {
     const why = absent ? "client absent, un client sous contrat ne paie rien" : `déplacement inclus dans la formule ${cov.formule}`;
     return mk(false, true, `${cov.status} : ${why}. ${notBilled}`);
@@ -204,6 +229,8 @@ function labourLine(ctx, cov, region, durationMin, absent) {
   }
   if (cov.active) {
     if (job.type === "preventive") {
+      const extra = extraPreventive(ctx, cov);
+      if (extra) return mk(true, false, `${cov.status}, ${extra.why}. Visite en plus facturée à la grille, ${calc} (${basis}).`);
       return mk(false, true, `${cov.status} : visite préventive incluse dans la formule ${cov.formule}. ${notBilled}`);
     }
     if (cov.formule === "Essentiel") {
@@ -456,6 +483,13 @@ export function computeDraft(ctx, input, lookups) {
 
   const flags = [];
   if (!cov.active) flags.push(noContractFlag(cov));
+  const extra = absent ? null : extraPreventive(ctx, cov);
+  if (extra) {
+    const billedHt = round2(lines.filter((l) => l.kind === "travel" || l.kind === "labour").reduce((s, l) => s + l.totalHt, 0));
+    let detail = `V${extra.why.slice(1)}. Cette visite en plus était offerte : ${euro(billedHt)} HT facturés (déplacement et main-d'œuvre à la grille 2026).`;
+    if (cov.formule === "Essentiel") detail += " Si le client veut deux visites par an, proposer la formule Confort (2 visites incluses).";
+    flags.push({ code: "extra_preventive", label: "Visite préventive en plus du contrat", detail, amountHt: billedHt });
+  }
   if (!leakDone) {
     const fgas = fgasFlag(ctx, cov, region);
     if (fgas) flags.push(fgas);

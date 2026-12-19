@@ -594,6 +594,38 @@ function coverageOf(job, machine, contract) {
   return { active: true, formule: contract.formule, reason: `${label} actif` };
 }
 
+/** Contract year holding `date`: from the last anniversary of the start date to the day before the next one (ISO dates). */
+function contractYear(dateDebut, date) {
+  if (!dateDebut || !date) return null;
+  const md = dateDebut.slice(4, 10) === "-02-29" ? "-02-28" : dateDebut.slice(4, 10);
+  let y = Number(date.slice(0, 4));
+  if (`${y}${md}` > date.slice(0, 10)) y -= 1;
+  const next = new Date(`${y + 1}${md}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() - 1);
+  return { start: `${y}${md}`, end: next.toISOString().slice(0, 10) };
+}
+
+/**
+ * Preventive visits already done in this job's contract year, before the job's day: one per distinct
+ * date (a visit covers the whole site), client absences excluded, visits on another contract's machines excluded.
+ */
+function preventivesThisYear(job, contract) {
+  if (job.type !== "preventive" || !contract?.dateDebut || !job.date) return null;
+  const year = contractYear(contract.dateDebut, job.date);
+  const day = job.date.slice(0, 10);
+  const byDate = new Map();
+  for (const h of historyByClient.get(job.clientRef) ?? []) {
+    if (h.id === job.id || h.type !== "preventive" || !h.date) continue;
+    if (h.recorded?.resultat === "client_absent") continue;
+    const d = h.date.slice(0, 10);
+    if (d < year.start || d >= day) continue;
+    const m = h.machineId ? machines.get(h.machineId) : null;
+    if (m?.contratId && m.contratId !== contract.id) continue;
+    if (!byDate.has(d)) byDate.set(d, { id: h.id, date: d });
+  }
+  return { yearStart: year.start, yearEnd: year.end, done: [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)) };
+}
+
 /** Everything the billing rules need for one job (see Ctx in CONTRACT.md), or null. */
 export function jobContext(jobId) {
   const job = getJob(jobId);
@@ -611,5 +643,6 @@ export function jobContext(jobId) {
     contract,
     coverage: coverageOf(job, machine, contract),
     invoices: job.source === "history" ? invoicesByJob.get(job.id) ?? [] : [],
+    preventive: preventivesThisYear(job, contract),
   };
 }
