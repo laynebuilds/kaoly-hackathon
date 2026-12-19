@@ -1,7 +1,7 @@
 // Proof on Brévane's own history: replay every past job that has an invoice
 // through the billing rules and compare with what was really invoiced.
-import { db, jobContext } from "./data.js";
-import { computeDraft, auditInvoice } from "./billing.js";
+import { db, jobContext, listOpenPlannedJobs } from "./data.js";
+import { computeDraft, auditInvoice, PREVENTIVE_VISITS_PER_YEAR } from "./billing.js";
 import { loadCsv, round2 } from "./csv.js";
 import { disputesFor, customerDisputeCount } from "./disputes.js";
 
@@ -74,6 +74,60 @@ async function compute(today) {
   }
   for (const k of ["eligibleHt", "unclaimedHt", "openHt"]) warranty[k] = round2(warranty[k]);
 
+  // Preventive visits beyond the contract's yearly allowance, given away for free.
+  const extraFlag = (draft) => draft.flags.find((f) => f.code === "extra_preventive");
+  const extraRows = [];
+  i = 0;
+  for (const h of db.history.values()) {
+    if (++i % 400 === 0) await pause();
+    if (h.type !== "preventive") continue;
+    const ctx = jobContext(h.id);
+    if (!ctx) continue;
+    const flag = extraFlag(draftFor(ctx, lookups));
+    if (!flag) continue;
+    const formule = ctx.coverage.formule ?? ctx.contract?.formule ?? null;
+    extraRows.push({
+      jobId: ctx.job.id,
+      date: ctx.job.date,
+      clientNom: ctx.client?.nom || ctx.job.clientNom,
+      clientRef: ctx.job.clientRef,
+      region: ctx.job.region,
+      contractId: ctx.contract?.id ?? null,
+      formule,
+      prixAnnuelHt: Number.isFinite(ctx.contract?.prixAnnuelHt) ? ctx.contract.prixAnnuelHt : null,
+      visitNumber: (ctx.preventive?.done.length ?? 0) + 1,
+      allowed: PREVENTIVE_VISITS_PER_YEAR[formule] ?? null,
+      yearStart: ctx.preventive?.yearStart ?? null,
+      yearEnd: ctx.preventive?.yearEnd ?? null,
+      doneBefore: ctx.preventive?.done ?? [],
+      amountHt: flag.amountHt,
+      invoiced: (ctx.invoices || []).length > 0,
+    });
+  }
+  extraRows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const byFormule = { Essentiel: 0, Confort: 0, Premium: 0 };
+  for (const r of extraRows) if (r.formule in byFormule) byFormule[r.formule] += 1;
+  const planned = { count: 0, totalHt: 0 };
+  for (const j of listOpenPlannedJobs()) {
+    if (j.type !== "preventive") continue;
+    const ctx = jobContext(j.id);
+    if (!ctx) continue;
+    const flag = extraFlag(computeDraft(ctx, { durationMin: 60, parts: [], resultat: "resolu" }, lookups));
+    if (!flag) continue;
+    planned.count += 1;
+    planned.totalHt += flag.amountHt;
+  }
+  planned.totalHt = round2(planned.totalHt);
+  const extraPreventive = {
+    count: extraRows.length,
+    clients: new Set(extraRows.map((r) => r.clientRef)).size,
+    totalHt: round2(extraRows.reduce((s, r) => s + r.amountHt, 0)),
+    invoicedCount: extraRows.filter((r) => r.invoiced).length,
+    byFormule,
+    planned,
+    rows: extraRows,
+  };
+
   const top = (rows) => rows.sort((a, b) => Number(b.disputed) - Number(a.disputed) || (a.date < b.date ? 1 : -1)).slice(0, 25);
   const withReason = (rows) => rows.map((row) => {
     const ctx = jobContext(row.jobId);
@@ -96,6 +150,7 @@ async function compute(today) {
     warranty,
     disputes,
     examples: { over: withReason(top(over)), under: top(under) },
+    extraPreventive,
   };
 }
 

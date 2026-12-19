@@ -73,9 +73,84 @@ function table(rows, kind) {
   );
 }
 
+// Visites préventives au-delà de ce que le contrat inclut, offertes sans facture.
+const EXTRA_PAGE = 15;
+const regionLabel = (r) => (r === "LYON" ? "Lyon" : "Île-de-France");
+const plural = (n, one, many) => (Number(n) > 1 ? many : one);
+
+function doneBeforeLine(list) {
+  if (!Array.isArray(list) || !list.length) return null;
+  const parts = list.map((d) => `le ${frDate(d.date)} (${d.id})`);
+  return `${plural(list.length, "déjà faite", "déjà faites")} ${parts.join(" et ")}`;
+}
+
+function extraTable(rows) {
+  const head = ["Date", "Client", "Contrat", "Visite", "Non facturé", ""];
+  return h("div", { class: "xt-tablewrap" },
+    h("table", { class: "xt-table" },
+      h("thead", null, h("tr", null, head.map((t, i) => h("th", i === 4 ? { class: "xt-num" } : null, t)))),
+      h("tbody", null, rows.map((r) => {
+        const before = doneBeforeLine(r.doneBefore);
+        return h("tr", null,
+          h("td", null, frDate(r.date)),
+          h("td", null, h("div", null, r.clientNom), h("div", { class: "xt-muted xt-small" }, regionLabel(r.region))),
+          h("td", null, h("div", null, `${r.formule} · ${r.contractId}`), h("div", { class: "xt-muted xt-small" }, `${euro(r.prixAnnuelHt)} / an`)),
+          h("td", null,
+            h("div", null, `n°${r.visitNumber} pour ${r.allowed} ${plural(r.allowed, "incluse", "incluses")}`),
+            before ? h("div", { class: "xt-muted xt-small" }, before) : null,
+            r.invoiced ? h("span", { class: "xt-badge" }, "Facturée") : null),
+          h("td", { class: "xt-num xt-strong" }, euro(r.amountHt)),
+          h("td", null, h("button", { class: "xt-btn xt-btn-ghost xt-btn-sm", type: "button", onclick: (e) => replay(r.jobId, e.currentTarget) }, "Rejouer")),
+        );
+      })),
+    ),
+  );
+}
+
+function extraTile(x) {
+  if (!x || !x.count) return null;
+  const tail = x.invoicedCount
+    ? `dont ${int(x.invoicedCount)} ${plural(x.invoicedCount, "facturée", "facturées")}`
+    : "jamais facturées";
+  return h("div", { class: "xt-tile" },
+    h("div", { class: "xt-tile-label" }, "Visites offertes en trop"),
+    h("div", { class: "xt-tile-total" }, euro(x.totalHt)),
+    h("div", { class: "xt-tile-count" }, `${int(x.count)} ${plural(x.count, "visite préventive", "visites préventives")} au-delà du contrat, ${tail}`),
+  );
+}
+
+function extraSection(x) {
+  if (!x || !x.count || !Array.isArray(x.rows)) return null;
+  const f = x.byFormule || {};
+  const split = ["Essentiel", "Confort", "Premium"].map((k) => `${k} ${int(f[k])}`).join(", ");
+  const planned = x.planned && x.planned.count > 0
+    ? ` ${int(x.planned.count)} ${plural(x.planned.count, "autre visite en trop déjà planifiée", "autres visites en trop déjà planifiées")} en décembre (environ ${euro(x.planned.totalHt)}).`
+    : "";
+  const wrap = h("div", null);
+  let open = false;
+  const draw = () => {
+    const shown = open ? x.rows : x.rows.slice(0, EXTRA_PAGE);
+    const more = x.rows.length > EXTRA_PAGE
+      ? h("div", { class: "xt-more" },
+          h("button", { class: "xt-btn xt-btn-ghost", type: "button", onclick: () => { open = !open; draw(); } },
+            open ? `Voir seulement les ${EXTRA_PAGE} plus récentes` : `Voir les ${int(x.rows.length)} visites`),
+          h("span", { class: "xt-muted" }, `${int(shown.length)} ${plural(shown.length, "visite affichée", "visites affichées")} sur ${int(x.rows.length)}`))
+      : null;
+    put(wrap, extraTable(shown), more);
+  };
+  draw();
+  return [
+    h("h3", { class: "xt-card-title", style: "margin:28px 0 10px" }, `Visites offertes en trop : ${int(x.clients)} ${plural(x.clients, "client", "clients")}, ${euro(x.totalHt)}`),
+    h("p", { class: "xt-note", style: "margin:0 0 6px" }, "Le contrat d'entretien inclut un nombre fixe de visites préventives par année de contrat : 1 pour Essentiel, 2 pour Confort et Premium. Chaque visite au-delà a été faite gratuitement, sans facture. Les règles la facturent désormais au tarif 2026 (déplacement + main-d'œuvre)."),
+    h("p", { class: "xt-note", style: "margin:0 0 12px" }, `Par formule : ${split}.${planned}`),
+    wrap,
+  ];
+}
+
 function render(el, s) {
   const inv = s.invoices;
   const w = s.warranty;
+  const x = s.extraPreventive;
   put(el,
     h("div", { class: "xt-root" },
       h("div", { class: "xt-head" },
@@ -112,13 +187,15 @@ function render(el, s) {
           h("div", { class: "xt-tile-total" }, euro(w.openHt)),
           h("div", { class: "xt-tile-count" }, `${int(w.openCount)} demandes dans le délai de 60 jours au ${frDate(s.today)}`),
         ),
+        extraTile(x),
       ),
       s.disputes && s.disputes.invoices
         ? h("div", { class: "xt-notice", style: "margin-top:18px" },
             h("span", { class: "xt-strong" }, `${int(s.disputes.invoices)} factures contestées par écrit par les clients. `),
             `Les règles en signalent ${int(s.disputes.overBilled)} comme facturées en trop : la réclamation était fondée et aurait été évitée. ${int(s.disputes.exact)} étaient conformes au tarif et au contrat.`)
         : null,
-      h("h3", { class: "xt-card-title", style: "margin:28px 0 10px" }, `Facturé en trop : ${s.examples.over.length} cas, les factures contestées par le client en premier`),
+      extraSection(x),
+      h("h3", { class: "xt-card-title", style: "margin:28px 0 10px" }, `Facturé en trop :${s.examples.over.length} cas, les factures contestées par le client en premier`),
       table(s.examples.over, "over"),
       h("h3", { class: "xt-card-title", style: "margin:28px 0 10px" }, `Non facturé : les ${s.examples.under.length} cas les plus récents`),
       table(s.examples.under, "under"),

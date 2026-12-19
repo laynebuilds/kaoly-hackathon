@@ -79,3 +79,21 @@ test("history: extra preventive visits that were given away for free are found",
   console.log(`    extra preventive visits in history: ${extra}, never invoiced: ${uninvoiced}`);
   assert.ok(extra > 0);
 });
+
+test("score: extra preventive visits given for free are listed", async () => {
+  const { getScore } = await import("../src/score.js");
+  const started = Date.now();
+  const score = await getScore("2026-12-19");
+  console.log(`    getScore took ${Date.now() - started} ms`);
+  const x = score.extraPreventive;
+  assert.equal(x.count, 86);
+  assert.equal(x.clients, 86);
+  assert.equal(x.invoicedCount, 0);
+  assert.equal(x.rows.length, x.count);
+  const sum = x.rows.reduce((s, r) => s + r.amountHt, 0);
+  assert.ok(Math.abs(x.totalHt - sum) < 1);
+  assert.ok(x.totalHt > 29000);
+  for (let k = 1; k < x.rows.length; k++) assert.ok(x.rows[k - 1].date >= x.rows[k].date, "rows sorted by date descending");
+  for (const r of x.rows) assert.ok(r.visitNumber > r.allowed, `${r.jobId} visit ${r.visitNumber} > ${r.allowed}`);
+  assert.ok(x.planned.count > 0);
+});
