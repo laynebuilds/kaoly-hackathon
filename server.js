@@ -163,6 +163,9 @@ function noteExample(ctx) {
   return `Ex. : ${machine.charAt(0).toUpperCase()}${machine.slice(1)} en panne, ${usual}, une heure, essais OK`;
 }
 
+const demoPath = (note) => path.join(ROOT, "public", "demo", note.file);
+const demoNotes = () => DEMO_NOTES.filter((n) => fs.existsSync(demoPath(n)) && mods.data?.getJob(n.jobId));
+
 // Drafts the offer texts for the sales flags in the background; the office screen polls and shows them when ready.
 function draftOffers(submission) {
   const ai = mods.ai;
