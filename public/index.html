@@ -736,5 +736,170 @@ PLAN-2026-0073;POMPE-GLA-107;134.48
   });
 })();
 </script>
+<style>
+.lang-toggle{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;display:flex;overflow:hidden;border:3px solid #000;border-radius:6px;background:#000;box-shadow:0 4px 0 #000;font:800 18px/1 var(--display)}
+.lang-toggle button{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:48px;margin:0;padding:0 14px;border:0;border-radius:0;background:#fff;color:#000;font:inherit;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.lang-toggle button+button{border-left:3px solid #000}
+.lang-toggle button:hover{background:var(--soft)}
+.lang-toggle button[aria-pressed="true"],.lang-toggle button[aria-pressed="true"]:hover{background:var(--accent);color:#000}
+.lang-toggle button:focus-visible{outline:3px solid #000;outline-offset:-6px}
+@media (min-width:721px) and (hover:hover){.lang-toggle{font-size:16px}.lang-toggle button{min-width:48px;min-height:40px;padding:0 12px}}
+</style>
+<script>
+// FR / EN switch for the landing page. The page is written in English; the
+// French below is fixed text, so the switch is instant and needs no server.
+// Shares the "pcf-lang" choice with the technician and office screens.
+(function(){
+  var FR={
+"QUITUS: the technician talks, your rules price every euro":"QUITUS : le technicien parle, vos règles chiffrent chaque euro",
+"QUITUS home":"Accueil QUITUS","Main":"Principale","Footer":"Pied de page",
+"What it is":"Le produit","How it works":"Comment ça marche","Proof":"Preuve","Money found":"Argent retrouvé","Pilot":"Pilote","Office screen":"Écran bureau","Try it":"Essayer",
+"Invoicing for repair technicians":"La facturation des techniciens de maintenance",
+"Your technicians":"Vos techniciens","speak.":"parlent.","Your invoices":"Vos factures","listen.":"écoutent.",
+"QUITUS turns a 15-second voice note into an invoice priced by your own 2026 price list and contracts, with the reason printed under every line. The office approves with one click.":"QUITUS transforme un message vocal de 15 secondes en facture chiffrée avec votre propre grille tarifaire 2026 et vos contrats, la raison imprimée sous chaque ligne. Le bureau valide en un clic.",
+"Open the technician screen":"Ouvrir l'écran technicien","Open the office screen":"Ouvrir l'écran bureau",
+"Live app. No login, no signup.":"Application en ligne. Sans connexion, sans inscription.",
+"Office screen showing invoice for job PLAN-2026-0073":"Écran bureau avec la facture de l'intervention PLAN-2026-0073",
+"Technician screen recording a voice note":"Écran technicien enregistrant un message vocal",
+"Left: the office screen. Right: the technician's phone. Real demo job, priced live by the app.":"À gauche : l'écran du bureau. À droite : le téléphone du technicien. Vraie intervention de démo, chiffrée en direct par l'application.",
+"Exact to the cent":"Juste au centime",
+"Every euro comes from your price list and contracts, written as fixed rules in code.":"Chaque euro vient de votre grille tarifaire et de vos contrats, écrits en règles fixes dans le code.",
+"A person approves every invoice":"Une personne valide chaque facture",
+"Nothing is ever sent to a customer automatically.":"Rien ne part jamais chez un client automatiquement.",
+"94.9%":"94,9 %","96.3%":"96,3 %","89.0%":"89,0 %",
+"of 35,002 past invoices rebuilt to the exact cent by the rules alone: 33,208 matches.":"des 35 002 factures passées reconstruites au centime près par les seules règles : 33 208 identiques.",
+"See the proof":"Voir la preuve",
+"What is QUITUS?":"QUITUS, c'est quoi ?",
+"A short note in. A correct invoice out.":"Une note courte en entrée. Une facture juste en sortie.",
+"A technician finishes a repair and talks for about 15 seconds.":"Un technicien termine une réparation et parle environ 15 secondes.",
+"picks out the part, the time and the result, then your own price list and contract terms compute the invoice. The office checks it, approves with one click, and it drops into a file for Sage or EBP.":"repère la pièce, la durée et le résultat, puis votre propre grille tarifaire et vos conditions de contrat calculent la facture. Le bureau vérifie, valide en un clic, et elle part dans un fichier pour Sage ou EBP.",
+"AI does":"L'IA fait","Speech to text, reading the note":"La transcription, la lecture de la note",
+"Code does":"Le code fait","Every euro, with its reason":"Chaque euro, avec sa raison",
+"People do":"Les humains font","The approval":"La validation",
+"Built around the people doing the work":"Pensé pour ceux qui font le travail",
+"For teams that bill from the field.":"Pour les équipes qui facturent depuis le terrain.",
+"Technicians":"Techniciens",
+"Talk, type or photograph the paper job sheet. No forms to fill in a cold room.":"Parlent, tapent ou photographient la fiche papier. Aucun formulaire à remplir en chambre froide.",
+"The office":"Le bureau",
+"Approves instead of retyping. Edits a duration and the total recomputes on the spot.":"Valide au lieu de ressaisir. Modifie une durée et le total se recalcule aussitôt.",
+"Management":"La direction",
+"Sees the money that slips: jobs never invoiced, contracts never renewed, quotes never sent.":"Voit l'argent qui file : interventions jamais facturées, contrats jamais renouvelés, devis jamais envoyés.",
+"Accounting":"La comptabilité",
+"Gets a file that imports into the Sage or EBP software already in use.":"Reçoit un fichier qui s'importe dans Sage ou EBP, déjà en place.",
+"Customers":"Les clients",
+"Get the price their contract promised. Wrong charges are blocked before they leave.":"Paient le prix promis par leur contrat. Les lignes fausses sont bloquées avant de partir.",
+"How QUITUS works":"Comment marche QUITUS",
+"Five steps from the van to the books.":"Cinq étapes, du camion à la compta.",
+"Follow one real job, PLAN-2026-0073: an ice machine in Lyon, second visit for the same breakdown.":"Suivez une vraie intervention, PLAN-2026-0073 : une machine à glaçons à Lyon, 2e visite pour la même panne.",
+"The technician talks for 15 seconds.":"Le technicien parle 15 secondes.",
+"One button on the phone. He can also type, or photograph his paper job sheet. That is the whole task on site.":"Un bouton sur le téléphone. Il peut aussi taper, ou photographier sa fiche papier. C'est tout ce qu'il fait sur place.",
+"Technician":"Technicien","Try the technician screen":"Essayer l'écran technicien",
+"AI picks out the part, the time and the result.":"L'IA repère la pièce, la durée et le résultat.",
+"Speech becomes text, and the note becomes three facts. If something was not said, it is flagged for the office, never guessed.":"La voix devient texte, et la note devient trois faits. Ce qui n'a pas été dit est signalé au bureau, jamais deviné.",
+"AI, no prices":"IA, aucun prix",
+"Your rules compute every euro.":"Vos règles calculent chaque euro.",
+"The company's own 2026 price list and contract terms, written as fixed rules in code. Each line carries the reason it costs what it costs.":"La grille tarifaire 2026 et les conditions de contrat de l'entreprise, écrites en règles fixes dans le code. Chaque ligne porte la raison de son prix.",
+"Code, not AI":"Du code, pas de l'IA",
+"The office checks it and approves with one click.":"Le bureau vérifie et valide en un clic.",
+"Change 70 minutes to 55 and the total recomputes to €220.48 in front of you. Wrong lines, like a charged return visit under an active contract, are blocked. A sales tip appears when a customer has no contract.":"Passez de 70 à 55 minutes et le total se recalcule à 220,48 € sous vos yeux. Les lignes fausses, comme un retour facturé sous contrat actif, sont bloquées. Une piste commerciale apparaît quand un client n'a pas de contrat.",
+"Office, human approval":"Bureau, validation humaine","Try the office screen":"Essayer l'écran bureau",
+"Approved invoices drop into Sage or EBP.":"Les factures validées partent dans Sage ou EBP.",
+"One export file that imports into the accounting software already in use. Nothing is replaced, and nothing goes to a customer on its own.":"Un seul fichier d'export, qui s'importe dans le logiciel comptable déjà en place. Rien n'est remplacé, et rien ne part chez un client tout seul.",
+"The QUITUS data advantage":"L'avantage données de QUITUS",
+"A company losing money, sitting on the data to fix it.":"Une entreprise qui perd de l'argent, assise sur les données pour y remédier.",
+"Every machine, contract and job is already in the company's own exports. QUITUS puts that history to work on every invoice the field team sends.":"Chaque machine, contrat et intervention est déjà dans les exports de l'entreprise. QUITUS met cet historique au travail sur chaque facture envoyée par le terrain.",
+"-€660k":"-660 k€","loss forecast for 2026 if nothing changes":"de perte prévue en 2026 si rien ne change",
+"the gap the recovery plan must close":"l'écart que le plan de redressement doit combler",
+"28,580":"28 580","machines on record, each with its contract and history":"machines en base, chacune avec son contrat et son historique",
+"about 5,200 customers":"environ 5 200 clients",
+"vans in the field, every job a chance to bill right or bill wrong":"camions sur le terrain, chaque intervention une occasion de bien ou mal facturer",
+"150 staff":"150 salariés",
+"The replay of every past invoice, line by line, is in the app's Proof tab.":"Le rejeu de chaque facture passée, ligne par ligne, est dans l'onglet Preuve de l'application.",
+"Open the proof":"Ouvrir la preuve",
+"Proof from real cases":"La preuve par les cas réels",
+"The mistakes it stops, with the invoice numbers.":"Les erreurs qu'il bloque, numéros de facture à l'appui.",
+"LY-F2026-04095 · job LY26-5271 · Nov 2026":"LY-F2026-04095 · intervention LY26-5271 · nov. 2026",
+"A customer with an active Essentiel contract was charged €86 for a return visit the price list says is free. The customer emailed to complain. QUITUS blocks that line before it leaves.":"Un client sous contrat Essentiel actif a payé 86 € pour un retour que la grille tarifaire dit gratuit. Le client s'est plaint par email. QUITUS bloque cette ligne avant qu'elle parte.",
+"287 of 421":"287 sur 421",
+"complaint emails, about 333 invoices: the rules side with the customer":"emails de réclamation, sur 333 factures : les règles donnent raison au client",
+"Invoices charged too much":"Factures trop élevées",
+"Overbilling costs trust and creates complaints. The rules show which lines went over and why.":"La surfacturation coûte la confiance et crée des réclamations. Les règles montrent quelles lignes ont dépassé, et pourquoi.",
+"559 · €82,839":"559 · 82 839 €","invoices that charged too much, found in the replay":"factures trop élevées, trouvées par le rejeu",
+"Invoices charged too little":"Factures trop basses",
+"Underbilling is money already earned and never collected. Plus warranty claims that nobody filed with the manufacturer.":"La sous-facturation, c'est de l'argent déjà gagné et jamais encaissé. Plus des demandes de garantie que personne n'a déposées chez le fabricant.",
+"1,235 · €114,440":"1 235 · 114 440 €",
+"undercharged invoices. And 155 warranty claims never filed: €36,574":"factures sous-facturées. Et 155 demandes de garantie jamais déposées : 36 574 €",
+"Overall, exact to the cent":"Au global, justes au centime",
+"Lyon, lower because job sheets are still on paper":"Lyon, plus bas car les fiches sont encore sur papier",
+"Works with what you already use":"Marche avec vos outils actuels","Nothing to replace.":"Rien à remplacer.",
+"Approved invoices export to a file the accounting software imports.":"Les factures validées sortent dans un fichier que le logiciel comptable importe.",
+"2026 price list":"Grille tarifaire 2026","The company's own rates, written as rules.":"Les tarifs de l'entreprise, écrits en règles.",
+"Contract terms":"Conditions de contrat","Essentiel, Premium, end dates: checked on every line.":"Essentiel, Premium, dates de fin : vérifiés à chaque ligne.",
+"Any phone":"Tout téléphone","A web page. Voice, text or a photo of the paper sheet.":"Une page web. Voix, texte ou photo de la fiche papier.",
+"Money already in the data":"L'argent déjà dans les données",
+"You asked for €1M. It's in your data.":"Vous cherchez 1 M€. Il est dans vos données.",
+"The court plan needs about €1M a year better result. Here is where it is, from the team numbers sheet.":"Le plan validé par le tribunal demande environ 1 M€ de résultat en plus par an. Voici où il se trouve, d'après la fiche chiffres de l'équipe.",
+"Never invoiced":"Jamais facturé","~€100k / yr":"~100 k€ / an","Jobs done and never invoiced.":"Interventions faites et jamais facturées.",
+"Renewals":"Renouvellements","€130k-180k / yr":"130-180 k€ / an",
+"Contracts that ended with no renewal offer. 72% renew with an offer, 17% without. 95 contracts worth about €127k a year expire before end of March.":"Contrats terminés sans offre de renouvellement. 72 % renouvellent avec une offre, 17 % sans. 95 contrats, environ 127 k€ par an, expirent avant fin mars.",
+"Unsent quotes":"Devis non envoyés","€528k":"528 k€",
+"34 quotes customers asked for and nobody sent. Sent within 2 days, 42% are accepted, against about 25% after 10 days.":"34 devis demandés par des clients et jamais envoyés. Envoyés sous 2 jours, 42 % sont acceptés, contre environ 25 % après 10 jours.",
+"Leak checks":"Contrôles d'étanchéité","~€500k once":"~500 k€ une fois",
+"About 3,500 machines overdue for the legal leak check.":"Environ 3 500 machines en retard sur le contrôle d'étanchéité obligatoire.",
+"Return trips":"Retours","1 in 3":"1 sur 3",
+"Breakdowns that need a return trip. Staff believe it is 1 in 5.":"Pannes qui demandent un retour. L'équipe pense que c'est 1 sur 5.",
+"€0.9M-1M / yr":"0,9-1 M€ / an",
+"About what the recovery plan asks for, before cutting a single job.":"À peu près ce que demande le plan de redressement, sans supprimer un seul poste.",
+"The pilot":"Le pilote","One month, two Lyon vans, one office assistant.":"Un mois, deux camions à Lyon, une personne au bureau.",
+"€600":"600 €","for 30 days, no setup fee":"pour 30 jours, sans frais d'installation",
+"The 95 renewal offers sent":"Les 95 offres de renouvellement envoyées",
+"The unsent quotes out":"Les devis en attente envoyés",
+"507 never-chased invoices chased":"507 factures jamais relancées, enfin relancées",
+"Every pilot job drafted within 24 h":"Chaque intervention du pilote rédigée sous 24 h",
+"Or the month is free.":"Sinon, le mois est offert.",
+"€29":"29 €","per technician per month":"par technicien et par mois",
+"After the pilot. 20 Lyon technicians come to about €7k a year, less than the €8,400 a year app Lyon was refused.":"Après le pilote. 20 techniciens à Lyon, environ 7 k€ par an : moins que l'application à 8 400 € par an refusée à Lyon.",
+"A monthly cost, so it stays under the court's €10,000 equipment cap. Nobody loses their job: the office approves instead of retyping.":"Un coût mensuel, donc sous le plafond d'équipement de 10 000 € fixé par le tribunal. Personne ne perd son poste : le bureau valide au lieu de ressaisir.",
+"Put your price list to work":"Mettez votre grille tarifaire au travail",
+"Say it once. Bill it right.":"Dites-le une fois. Facturez juste.",
+"Open the live app and run job PLAN-2026-0073 yourself. No login.":"Ouvrez l'application en ligne et lancez vous-même l'intervention PLAN-2026-0073. Sans connexion.",
+"Demo on fictional hackathon data. Nothing is sent to anyone: every send stops at a screen, a log or a file.":"Démo sur des données fictives de hackathon. Rien n'est envoyé à personne : chaque envoi s'arrête à un écran, un journal ou un fichier.",
+"Technician screen":"Écran technicien"
+  };
+  var KEY="pcf-lang", ATTRS=["aria-label","title","alt"];
+  var norm=function(s){return s.replace(/[’]/g,"'").replace(/\s+/g," ").trim();};
+  var q=new URLSearchParams(location.search).get("lang");
+  if(q==="en"||q==="fr") try{localStorage.setItem(KEY,q);}catch(e){}
+  var lang="en"; try{ if(localStorage.getItem(KEY)==="fr") lang="fr"; }catch(e){}
+  var texts=[], attrs=[], enTitle=document.title, enDesc;
+  var desc=document.querySelector('meta[name="description"]');
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  for(var n=walker.nextNode();n;n=walker.nextNode()){
+    if(n.parentElement.closest("script,style,.lang-toggle")) continue;
+    var raw=n.nodeValue, core=norm(raw);
+    if(FR[core]!==undefined){ var lead=raw.match(/^\s*/)[0], trail=raw.match(/\s*$/)[0]; texts.push([n,raw,lead+FR[core]+trail]); }
+  }
+  document.querySelectorAll("[aria-label],[title],[alt]").forEach(function(el){
+    ATTRS.forEach(function(a){ var v=el.getAttribute(a); if(v&&FR[norm(v)]!==undefined) attrs.push([el,a,v,FR[norm(v)]]); });
+  });
+  var buttons=[];
+  function apply(){
+    var fr=lang==="fr";
+    document.documentElement.lang=lang;
+    texts.forEach(function(t){ t[0].nodeValue=fr?t[2]:t[1]; });
+    attrs.forEach(function(t){ t[0].setAttribute(t[1],fr?t[3]:t[2]); });
+    document.title=fr?FR[enTitle]||enTitle:enTitle;
+    buttons.forEach(function(b){ b.setAttribute("aria-pressed",String(b.dataset.code===lang)); });
+  }
+  var box=document.createElement("div"); box.className="lang-toggle";
+  ["fr","en"].forEach(function(code){
+    var b=document.createElement("button"); b.type="button"; b.dataset.code=code; b.textContent=code.toUpperCase();
+    b.addEventListener("click",function(){ lang=code; try{localStorage.setItem(KEY,code);}catch(e){} apply(); });
+    box.appendChild(b); buttons.push(b);
+  });
+  document.body.appendChild(box);
+  apply();
+})();
+</script>
 </body>
 </html>
