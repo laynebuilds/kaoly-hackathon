@@ -1126,3 +1126,18 @@ body:where(:has(> main > .grid)) {
 /* Same room at the end of the office scroll areas (queue and tab panels). */
 :where(body:has(> .tabs)) .queue-list { padding-bottom: 80px; }
 :where(body:has(> .tabs)) .panel:not(#panel-valider) { padding-bottom: 80px; }
+
+
+/* ==========================================================================
+   Brand: gear logo + Quitus, top left (replaces the yellow square)
+   ========================================================================== */
+.logo-gear { flex: none; display: block; }
+:where(body:has(.topbar-in)) .brand::before,
+:where(body:has(> .tabs)) .brand-name::before { content: none; }
+:where(body:has(.topbar-in)) .brand .logo-gear { width: 30px; height: 30px; }
+:where(body:has(> .tabs)) .brand-name .logo-gear { width: 34px; height: 34px; }
+:where(body:has(> .tabs)) .brand-sub { padding-left: 46px; }
+/* Laptop and up: the technician bar spans the full width so the brand sits at the top left */
+@media (min-width: 600px) {
+  :where(body:has(.topbar-in)) .topbar-in { max-width: none; padding: 0 28px; }
+}

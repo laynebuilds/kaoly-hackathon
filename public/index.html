@@ -44,8 +44,7 @@ a{color:inherit}
 .nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
 .logo{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:.06em;text-decoration:none;display:flex;align-items:center;gap:10px}
-.logo-mark{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center}
-.logo-mark::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.logo-gear{flex:none;display:block;width:30px;height:30px}
 .nav-links{display:none;gap:28px;font-size:15px;font-weight:500}
 .nav-links a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .nav-links a:hover{text-decoration:underline;text-underline-offset:4px}
@@ -324,7 +323,7 @@ footer{border-top:1px solid var(--line);padding:36px 0 44px;font-size:14px;color
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="logo" href="#top" aria-label="QUITUS home"><span class="logo-mark" aria-hidden="true"></span>QUITUS</a>
+    <a class="logo" href="#top" aria-label="QUITUS home"><svg class="logo-gear" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><path fill="#FFD400" stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill-rule="evenodd" d="M24.75 13.16 L27.72 13.43 L27.72 18.57 L24.75 18.84 L24.20 20.18 L26.11 22.47 L22.47 26.11 L20.18 24.20 L18.84 24.75 L18.57 27.72 L13.43 27.72 L13.16 24.75 L11.82 24.20 L9.53 26.11 L5.89 22.47 L7.80 20.18 L7.25 18.84 L4.28 18.57 L4.28 13.43 L7.25 13.16 L7.80 11.82 L5.89 9.53 L9.53 5.89 L11.82 7.80 L13.16 7.25 L13.43 4.28 L18.57 4.28 L18.84 7.25 L20.18 7.80 L22.47 5.89 L26.11 9.53 L24.20 11.82Z M20.2 16 A4.2 4.2 0 1 0 11.8 16 A4.2 4.2 0 1 0 20.2 16Z"/></svg>QUITUS</a>
     <nav class="nav-links" aria-label="Main">
       <a href="#what">What it is</a>
       <a href="#how">How it works</a>
@@ -710,7 +709,7 @@ PLAN-2026-0073;POMPE-GLA-107;134.48
 <footer>
   <div class="wrap foot">
     <div>
-      <a class="logo" href="#top" style="font-size:18px"><span class="logo-mark" aria-hidden="true"></span>QUITUS</a>
+      <a class="logo" href="#top" style="font-size:18px"><svg class="logo-gear" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><path fill="#FFD400" stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill-rule="evenodd" d="M24.75 13.16 L27.72 13.43 L27.72 18.57 L24.75 18.84 L24.20 20.18 L26.11 22.47 L22.47 26.11 L20.18 24.20 L18.84 24.75 L18.57 27.72 L13.43 27.72 L13.16 24.75 L11.82 24.20 L9.53 26.11 L5.89 22.47 L7.80 20.18 L7.25 18.84 L4.28 18.57 L4.28 13.43 L7.25 13.16 L7.80 11.82 L5.89 9.53 L9.53 5.89 L11.82 7.80 L13.16 7.25 L13.43 4.28 L18.57 4.28 L18.84 7.25 L20.18 7.80 L22.47 5.89 L26.11 9.53 L24.20 11.82Z M20.2 16 A4.2 4.2 0 1 0 11.8 16 A4.2 4.2 0 1 0 20.2 16Z"/></svg>QUITUS</a>
       <p class="disclaimer" style="margin-top:14px">Demo on fictional hackathon data. Nothing is sent to anyone: every send stops at a screen, a log or a file.</p>
     </div>
     <nav class="foot-links" aria-label="Footer">
