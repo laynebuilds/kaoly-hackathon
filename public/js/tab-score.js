@@ -60,7 +60,7 @@ function table(rows, kind) {
     h("table", { class: "xt-table" },
       h("thead", null, h("tr", null, head.map((t) => h("th", null, t)))),
       h("tbody", null, rows.map((r) => h("tr", null,
-        h("td", null, h("div", { class: "xt-strong" }, r.numero), h("div", { class: "xt-muted xt-small" }, r.jobId)),
+        h("td", null, h("div", { class: "xt-strong" }, r.numero), h("div", { class: "xt-muted xt-small" }, r.jobId), r.disputed ? h("span", { class: "xt-badge" }, "Contestée par le client") : null),
         h("td", null, frDate(r.date)),
         h("td", null, h("div", null, r.clientNom), h("div", { class: "xt-muted xt-small" }, r.coverage)),
         h("td", null, r.region === "LYON" ? "Lyon" : "Île-de-France"),
@@ -113,7 +113,12 @@ function render(el, s) {
           h("div", { class: "xt-tile-count" }, `${int(w.openCount)} demandes dans le délai de 60 jours au ${frDate(s.today)}`),
         ),
       ),
-      h("h3", { class: "xt-card-title", style: "margin:28px 0 10px" }, `Facturé en trop : les ${s.examples.over.length} cas les plus récents`),
+      s.disputes && s.disputes.invoices
+        ? h("div", { class: "xt-notice", style: "margin-top:18px" },
+            h("span", { class: "xt-strong" }, `${int(s.disputes.invoices)} factures contestées par écrit par les clients. `),
+            `Les règles en signalent ${int(s.disputes.overBilled)} comme facturées en trop : la réclamation était fondée et aurait été évitée. ${int(s.disputes.exact)} étaient conformes au tarif et au contrat.`)
+        : null,
+      h("h3", { class: "xt-card-title", style: "margin:28px 0 10px" }, `Facturé en trop : ${s.examples.over.length} cas, les factures contestées par le client en premier`),
       table(s.examples.over, "over"),
       h("h3", { class: "xt-card-title", style: "margin:28px 0 10px" }, `Non facturé : les ${s.examples.under.length} cas les plus récents`),
       table(s.examples.under, "under"),

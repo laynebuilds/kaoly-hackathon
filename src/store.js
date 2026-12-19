@@ -43,8 +43,9 @@ export const store = {
       const warranty = (s.draft?.warranty || []).reduce((sum, w) => sum + (w.claimHt || 0), 0);
       if (s.status === "approved") {
         approvedCount += 1;
-        // A replay of an old job checks a past invoice: it is not new money.
-        if (!s.replay) recoveredHt += total + warranty;
+        // Only invoice euros that reached the export count. A replay of an old
+        // job checks a past invoice: it is not new money.
+        if (!s.replay) recoveredHt += total;
         if (!s.replay) warrantyHt += warranty;
       } else {
         pendingCount += 1;

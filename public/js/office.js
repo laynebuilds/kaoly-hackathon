@@ -559,6 +559,21 @@ function renderAudit(s) {
           ? "Avec ce contrôle, la ligne en trop aurait été bloquée avant l'envoi : cela protège le client et Brévane."
           : "La facture d'origine correspond aux règles : rien à bloquer.",
       ),
+      (a.complaints || []).length
+        ? h(
+            "div",
+            { class: "audit-mails" },
+            h("p", { class: "audit-label" }, "Ce que le client a écrit à l'époque (boîte compta)"),
+            a.complaints.map((m) =>
+              h(
+                "div",
+                { class: `audit-mail${m.fromCustomer ? "" : " audit-mail-reply"}` },
+                h("p", { class: "small muted" }, `${m.id} · ${frDate(m.date)} · ${m.fromCustomer ? "Client" : "Brévane"} · ${String(m.subject || "").replace(/\s*\u2014\s*/g, " : ")}`),
+                h("p", { class: "audit-mail-body" }, `« ${m.body} »`),
+              ),
+            ),
+          )
+        : null,
     ),
   );
 }
@@ -721,7 +736,11 @@ function renderBar(s) {
       state.approveError
         ? h("span", { class: "strong" }, state.approveError)
         : isApproved(s)
-          ? `Approuvé${s.approvedAt ? ` le ${frDate(s.approvedAt)} à ${frTime(s.approvedAt)}` : ""}. Facture ajoutée à l'export Sage/EBP, lecture seule.`
+          ? s.replay
+            ? "Contrôle classé. Un rejeu vérifie une facture passée : rien n'est ajouté à l'export ni au compteur."
+            : `Approuvé${s.approvedAt ? ` le ${frDate(s.approvedAt)} à ${frTime(s.approvedAt)}` : ""}. Facture ajoutée à l'export Sage/EBP, lecture seule.`
+          : s.replay
+            ? "Rejeu d'un cas réel : classer ce contrôle n'ajoute rien à l'export ni au compteur."
           : pendingConfirm
             ? "Une pièce reste à confirmer : elle ne sera pas facturée si vous approuvez maintenant."
             : "Un clic : la facture part dans l'export comptable.",
@@ -731,7 +750,7 @@ function renderBar(s) {
       : h(
           "button",
           { type: "button", class: "btn btn-primary btn-big", id: "approve-btn", disabled: state.approving, onclick: approve },
-          state.approving ? "Validation…" : "Approuver",
+          state.approving ? "Validation…" : s.replay ? "Classer le contrôle" : "Approuver",
         ),
   );
 }

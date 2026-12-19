@@ -14,7 +14,7 @@ const startedAt = new Date().toISOString();
 // Feature modules load independently so one broken module never takes the site down.
 const mods = {};
 const modErrors = {};
-for (const name of ["data", "billing", "ai", "extras", "score", "translate"]) {
+for (const name of ["data", "billing", "ai", "extras", "score", "translate", "disputes"]) {
   try {
     mods[name] = await import(`./src/${name}.js`);
   } catch (err) {
@@ -334,7 +334,7 @@ app.patch("/api/submissions/:sid", h((req, res) => {
   if (body.leakCheck !== undefined) s.extraction.leakCheck = Boolean(body.leakCheck);
   const audit = s.draft?.audit;
   s.draft = computeFor(s.context, s.extraction);
-  if (audit) s.draft.audit = need("billing").auditInvoice(s.context, s.draft, audit.invoicedHt);
+  if (audit) s.draft.audit = { ...need("billing").auditInvoice(s.context, s.draft, audit.invoicedHt), complaints: audit.complaints || [] };
   s.sms = smsPreview(s.context, s.draft);
   draftOffers(s);
   res.json({ submission: s });
@@ -374,6 +374,8 @@ app.post("/api/replay/:interventionId", h((req, res) => {
   const draft = computeFor(ctx, extraction);
   const invoicedHt = round2((ctx.invoices || []).reduce((sum, inv) => sum + (inv.montantHt || 0), 0));
   draft.audit = auditInvoice(ctx, draft, invoicedHt);
+  // What the customer wrote about this invoice at the time, from the mailbox export.
+  draft.audit.complaints = (ctx.invoices || []).flatMap((inv) => mods.disputes?.disputesFor(inv.numero) || []);
   if (draft.audit?.flag && !draft.flags.some((f) => f.code === "over_billing")) draft.flags.unshift(draft.audit.flag);
   const submission = store.addSubmission({
     jobId: ctx.job.id,

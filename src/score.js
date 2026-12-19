@@ -3,6 +3,7 @@
 import { db, jobContext } from "./data.js";
 import { computeDraft, auditInvoice } from "./billing.js";
 import { loadCsv, round2 } from "./csv.js";
+import { disputesFor, customerDisputeCount } from "./disputes.js";
 
 let cached = null;
 let running = null;
@@ -31,6 +32,7 @@ async function compute(today) {
   let overHt = 0;
   let underHt = 0;
   let i = 0;
+  const disputes = { emails: customerDisputeCount(), invoices: 0, overBilled: 0, exact: 0, underBilled: 0 };
 
   for (const [jobId, invoices] of db.invoicesByJob) {
     if (++i % 400 === 0) await pause();
@@ -42,12 +44,14 @@ async function compute(today) {
     const region = (regions[ctx.job.region] ??= { region: ctx.job.region, count: 0, exact: 0 });
     count += 1;
     region.count += 1;
+    const disputed = invoices.some((inv) => disputesFor(inv.numero).some((m) => m.fromCustomer));
+    if (disputed) { disputes.invoices += 1; if (diff > 0) disputes.overBilled += 1; else if (diff === 0) disputes.exact += 1; else disputes.underBilled += 1; }
     if (diff === 0) {
       exact += 1;
       region.exact += 1;
       continue;
     }
-    const row = { jobId, numero: invoices[0].numero, date: ctx.job.date, clientNom: ctx.client?.nom || ctx.job.clientNom || ctx.job.clientRef, region: ctx.job.region, coverage: ctx.coverage.reason, invoicedHt, dueHt: draft.totalHt, diffHt: Math.abs(diff) };
+    const row = { disputed, jobId, numero: invoices[0].numero, date: ctx.job.date, clientNom: ctx.client?.nom || ctx.job.clientNom || ctx.job.clientRef, region: ctx.job.region, coverage: ctx.coverage.reason, invoicedHt, dueHt: draft.totalHt, diffHt: Math.abs(diff) };
     if (diff > 0) { overHt += diff; over.push(row); } else { underHt -= diff; under.push(row); }
   }
 
@@ -70,7 +74,7 @@ async function compute(today) {
   }
   for (const k of ["eligibleHt", "unclaimedHt", "openHt"]) warranty[k] = round2(warranty[k]);
 
-  const top = (rows) => rows.sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 25);
+  const top = (rows) => rows.sort((a, b) => Number(b.disputed) - Number(a.disputed) || (a.date < b.date ? 1 : -1)).slice(0, 25);
   const withReason = (rows) => rows.map((row) => {
     const ctx = jobContext(row.jobId);
     const audit = auditInvoice(ctx, draftFor(ctx, lookups), row.invoicedHt);
@@ -90,6 +94,7 @@ async function compute(today) {
     },
     byRegion: Object.values(regions).map((r) => ({ ...r, exactPct: r.count ? round2((r.exact / r.count) * 100) : 0 })),
     warranty,
+    disputes,
     examples: { over: withReason(top(over)), under: top(under) },
   };
 }
