@@ -5,6 +5,7 @@
 // - ocrSheet:    Claude vision transcription of a job sheet
 // - draftText:   Claude French business letters built only from given facts
 import Anthropic from "@anthropic-ai/sdk";
+import { findRefsInText, removeRefs } from "./parts.js";
 
 const EXTRACT_MODEL_DEFAULT = "claude-sonnet-5-5";
 const DRAFT_MODEL_DEFAULT = "claude-sonnet-5-5";
@@ -238,7 +239,7 @@ const EXTRACTION_SYSTEM = `Tu travailles pour le bureau de Brévane Froid & Cuis
 Règle centrale : ne jamais inventer. Le bureau facture un client à partir de ta réponse, donc une valeur devinée est pire qu'une valeur absente. Ce que la note ne dit pas reste vide et le champ concerné est listé dans "uncertain" pour que le bureau le confirme.
 
 Champs :
-- parts : uniquement les pièces et consommables réellement posés, remplacés ou consommés pendant CETTE visite. Pas la pièce seulement diagnostiquée, pas la pièce à commander, pas la machine elle-même. "description" : nom court et générique de la pièce en français, en minuscules, tel que le technicien le dit ("pompe", "compresseur", "joint de porte", "carte électronique", "ventilateur évaporateur"). S'il cite une référence (POMPE-GLA-107), garde-la dans la description. "qty" : la quantité dite, 1 quand il parle d'une seule pièce. Une recharge de fluide ("regonflé le circuit", "remis du gaz", "complément de charge") est une pièce "recharge fluide frigorigène" dont la quantité est en kg : si les kg ne sont pas dits, mets 1 et ajoute "parts" dans uncertain.
+- parts : uniquement les pièces et consommables réellement posés, remplacés ou consommés pendant CETTE visite. Pas la pièce seulement diagnostiquée, pas la pièce à commander, pas la machine elle-même. "description" : nom court et générique de la pièce en français, en minuscules, tel que le technicien le dit ("pompe", "compresseur", "joint de porte", "carte électronique", "ventilateur évaporateur"). Si une référence catalogue est écrite ou dite pour cette pièce (format FAMILLE-MARQUE-NNN, par exemple POMPE-GLA-107 ou FLUID-UNI-100), recopie-la exactement, en majuscules, au début de la description ("FLUID-UNI-100 recharge fluide frigorigène") : c'est elle qui fait foi. N'écris jamais une référence qui n'est pas dans la note. "qty" : la quantité dite, 1 quand il parle d'une seule pièce. Une recharge de fluide ("regonflé le circuit", "remis du gaz", "complément de charge") est une pièce "recharge fluide frigorigène", précédée de sa référence si elle est écrite, dont la quantité est en kg ("0,3 kg" donne 0.3) : si les kg ne sont pas dits, mets 1 et ajoute "parts" dans uncertain.
 - durationMin : temps de travail sur place, en minutes entières. "une heure dix" = 70, "une demi-heure" = 30, "trois quarts d'heure" = 45, "une heure et quart" = 75, "une heure et demie" = 90, "deux heures de taf" ou "deux heures de boulot" = 120, "une petite heure" = 60. Non dit : null et "durationMin" dans uncertain.
 - resultat : "resolu" quand la réparation est faite (machine qui remarche, essais OK, ou pièce fautive remplacée sans problème restant signalé) ; "piece_a_commander" quand il manque une pièce qu'il faut commander ; "non_resolu" quand la panne persiste sans pièce à commander ; "devis_a_faire" quand la suite est un devis sans réparation possible aujourd'hui. Si une pièce est à commander, c'est "piece_a_commander" même si un devis est aussi évoqué. Si la note ne permet pas de trancher : null et "resultat" dans uncertain.
 - remarks : une ou deux phrases en français pour le bureau, avec ce qui est utile et absent des autres champs (diagnostic, pièce à commander, état de la machine, remarque sur le fluide, point resté flou). Chaîne vide s'il n'y a rien. Jamais de bavardage. Ne signale une absence ("non précisé") que pour expliquer un champ listé dans uncertain : ne fais pas la liste de ce que la note ne mentionne pas.
@@ -450,7 +451,7 @@ const MAX_CANDIDATES = 20;
  * @returns {{ description: string, qty: number, ref: string|null, libelle: string|null, prixVenteHt: number|null,
  *   toConfirm: boolean, candidates: { ref, libelle, marque, prixVenteHt }[] }[]}
  */
-export function matchParts(parts, { machine = null, pieceAttendue = null, catalogue } = {}) {
+export function matchParts(parts, { machine = null, pieceAttendue = null, catalogue, noteText = null } = {}) {
   const list = catalogue instanceof Map ? [...catalogue.values()] : Array.isArray(catalogue) ? catalogue : [];
   const byRef = new Map(list.map((p) => [String(p.ref).toUpperCase(), p]));
   const presentFamilies = new Set(list.map((p) => p.famille));
@@ -459,6 +460,26 @@ export function matchParts(parts, { machine = null, pieceAttendue = null, catalo
   const expected = pieceAttendue ? byRef.get(String(pieceAttendue).trim().toUpperCase()) || null : null;
   let expectedUsed = false;
 
+  // References written anywhere in the technician's note (or the photo of his sheet).
+  // A reference only counts as written when it is really in the note: never one the
+  // extraction took from the planning or made up.
+  const hasNote = typeof noteText === "string" && noteText.trim() !== "";
+  const noteRefs = hasNote ? findRefsInText(noteText, byRef) : [];
+  const inNote = new Set(noteRefs.map((r) => r.ref));
+  const claimed = new Set();
+
+  const inputs = (Array.isArray(parts) ? parts : []).map((input) => {
+    const description = String(input?.description ?? "").trim();
+    const qtyNum = Number(input?.qty);
+    return { description, qty: Number.isFinite(qtyNum) && qtyNum > 0 ? qtyNum : 1 };
+  });
+  // 1. A reference inside the part's own description ("FLUID-UNI-100 recharge fluide").
+  const ownRef = inputs.map((item) => {
+    const hit = findRefsInText(item.description, byRef).find((r) => !hasNote || inNote.has(r.ref));
+    if (hit) claimed.add(hit.ref);
+    return hit ? hit.part : null;
+  });
+
   const picked = (item, part) => ({
     ...item, ref: part.ref, libelle: part.libelle, prixVenteHt: priceOf(part), toConfirm: false, candidates: [toCandidate(part)],
   });
@@ -466,31 +487,35 @@ export function matchParts(parts, { machine = null, pieceAttendue = null, catalo
     ...item, ref: null, libelle: null, prixVenteHt: null, toConfirm: true, candidates: candidates.slice(0, MAX_CANDIDATES).map(toCandidate),
   });
 
-  return (Array.isArray(parts) ? parts : []).map((input) => {
-    const description = String(input?.description ?? "").trim();
-    const qtyNum = Number(input?.qty);
-    const item = { description, qty: Number.isFinite(qtyNum) && qtyNum > 0 ? qtyNum : 1 };
+  return inputs.map((item, index) => {
+    const { description } = item;
+    if (ownRef[index]) return picked(item, ownRef[index]);
 
-    // 1. A catalogue reference said or typed as is.
-    const refInText = description.toUpperCase().match(/[A-Z]{3,6}[-\s][A-Z]{3}[-\s]\d{3}/g) || [];
-    for (const raw of refInText) {
-      const part = byRef.get(raw.replace(/\s/g, "-"));
-      if (part) return picked(item, part);
-    }
-
-    // 2. Family from the wording.
-    const text = norm(description);
+    // 2. Family from the wording. A reference that is not really in the note says nothing.
+    const text = norm(hasNote ? removeRefs(description, (ref) => !inNote.has(ref)) : description);
     const tokens = text.split(" ").filter(Boolean);
     const families = tokens.length ? detectFamilies(text, tokens, machine, presentFamilies, list) : [];
-    if (!families.length) return open(item, []);
+    const unclaimed = noteRefs.filter((r) => !claimed.has(r.ref));
+    if (!families.length) return open(item, unclaimed.map((r) => r.part));
 
-    // 3. The part the planning expected wins when it is of that family.
-    if (expected && !expectedUsed && families.includes(expected.famille)) {
+    // 3. A reference of that family written elsewhere in the note wins over the wording
+    //    and over the planning, unless the note says it is still to be ordered.
+    const written = unclaimed.filter((r) => families.includes(r.part.famille));
+    const fitted = written.filter((r) => !r.toOrder);
+    if (fitted.length === 1) {
+      claimed.add(fitted[0].ref);
+      return picked(item, fitted[0].part);
+    }
+    const writtenFirst = (rest) => [...fitted.map((r) => r.part), ...rest.filter((p) => !fitted.some((r) => r.part === p))];
+    const writtenLast = (rest) => [...rest, ...written.filter((r) => r.toOrder && !rest.includes(r.part)).map((r) => r.part)];
+
+    // 4. The part the planning expected wins when it is of that family.
+    if (!fitted.length && expected && !expectedUsed && families.includes(expected.famille)) {
       expectedUsed = true;
       return picked(item, expected);
     }
 
-    // 4. Candidates: the family, narrowed to the brand said in the note, else the machine brand.
+    // 5. Candidates: the family, narrowed to the brand said in the note, else the machine brand.
     const pool = list.filter((p) => families.includes(p.famille));
     const saidBrand = brands.map(norm).find((b) => b && tokens.includes(b));
     const brand = saidBrand || machineBrand;
@@ -501,6 +526,9 @@ export function matchParts(parts, { machine = null, pieceAttendue = null, catalo
       (a, b) => Number(!!b.marque) - Number(!!a.marque) || byRefOrder(a, b),
     );
 
+    // Several references of that family written in the note: the office picks among them first.
+    if (fitted.length > 1) return open(item, writtenFirst([...narrowed, ...pool.filter((p) => !narrowed.includes(p)).sort(byRefOrder)]));
+
     // A model number in the note ("pompe 107") settles it when only one candidate carries it.
     const numbers = tokens.filter((t) => /^\d{3}$/.test(t));
     if (numbers.length) {
@@ -510,9 +538,10 @@ export function matchParts(parts, { machine = null, pieceAttendue = null, catalo
 
     if (narrowed.length === 1 && families.length === 1) return picked(item, narrowed[0]);
 
-    // 5. Several possible parts: never guess, the office confirms. Same brand first.
+    // 6. Several possible parts: never guess, the office confirms. Same brand first,
+    //    references written in the note but said to be ordered last.
     const others = sameBrand.length ? pool.filter((p) => !narrowed.includes(p)).sort(byRefOrder) : [];
-    return open(item, [...narrowed, ...others]);
+    return open(item, writtenLast([...narrowed, ...others]));
   });
 }
 

@@ -42,6 +42,8 @@ const state = {
 
 const savedDuration = new Map(); // sid -> last duration the server accepted
 const dismissed = new Set(); // "sid|description" of parts to confirm already handled
+const isKgPart = (p) => /\(kg\)/i.test(String(p?.label || "")) || /^FLUID-/.test(String(p?.ref || ""));
+const dismissedFor = (sid) => [...dismissed].filter((k) => k.startsWith(`${sid}|`)).map((k) => k.slice(sid.length + 1));
 const tabState = {}; // tab -> "loading" | "mounted" | "failed"
 
 /* ---------- small helpers ---------- */
@@ -620,7 +622,9 @@ function renderTable(s) {
       ),
     );
   });
-  const unresolved = (d.unresolvedParts || []).length;
+  const unresolved = (d.unresolvedParts || []).map(
+    (u) => `${u.description || u.ref || "pièce sans nom"}${u.qty && u.qty !== 1 ? ` (${nfQty.format(u.qty)})` : ""}`,
+  );
   const changed = lastTotalShown != null && lastTotalShown.sid === s.id && lastTotalShown.total !== d.totalHt;
   lastTotalShown = { sid: s.id, total: d.totalHt };
   $("#d-table").replaceChildren(
@@ -645,7 +649,15 @@ function renderTable(s) {
           h("tr", { class: "total-ttc" }, h("td", { colspan: "3" }, "Total TTC"), h("td", { class: "col-num" }, euro(d.totalTtc))),
         ),
       ),
-      unresolved ? h("p", { class: "small muted" }, `${plural(unresolved, "pièce non reconnue", "pièces non reconnues")} : non facturée tant qu'elle n'est pas confirmée ci-dessous.`) : null,
+      unresolved.length
+        ? h(
+            "p",
+            { class: "small strong unresolved-note" },
+            isApproved(s)
+              ? `Non facturé, pièce non confirmée : ${unresolved.join(", ")}.`
+              : `À confirmer ci-dessous, non compté dans le total : ${unresolved.join(", ")}.`,
+          )
+        : null,
     ),
   );
 }
@@ -820,21 +832,21 @@ function renderEditor() {
       "div",
       { class: "part-row" },
       h("div", { class: "part-name" }, h("div", null, p.label), h("div", { class: "muted small mono" }, p.ref)),
-      h("div", { class: "part-price muted small" }, p.unitHt != null ? `${euro(p.unitHt)} l'unité` : ""),
+      h("div", { class: "part-price muted small" }, p.unitHt != null ? `${euro(p.unitHt)} ${isKgPart(p) ? "le kg" : "l'unité"}` : ""),
       h("label", { class: "sr-only", for: `qty-${p.ref}` }, `Quantité pour ${p.label}`),
       h("input", {
         class: "input input-qty",
         id: `qty-${p.ref}`,
         type: "number",
-        min: "1",
-        step: "1",
-        inputMode: "numeric",
+        min: isKgPart(p) ? "0.01" : "1",
+        step: isKgPart(p) ? "any" : "1",
+        inputMode: isKgPart(p) ? "decimal" : "numeric",
         value: String(p.qty),
         dataset: { key: `qty:${p.ref}` },
         oninput: (e) => {
-          const n = Number(e.target.value);
-          if (!Number.isInteger(n) || n < 1 || n > 999) return;
-          p.qty = n;
+          const n = Number(String(e.target.value).replace(",", "."));
+          if (isKgPart(p) ? !(n > 0 && n <= 999) : !Number.isInteger(n) || n < 1 || n > 999) return;
+          p.qty = isKgPart(p) ? Math.round(n * 100) / 100 : n;
           markDirty("parts");
         },
         onblur: (e) => {
@@ -868,7 +880,7 @@ function renderEditor() {
         "div",
         { class: "confirm-head" },
         h("span", { class: "badge badge-solid" }, "À confirmer"),
-        h("span", null, `« ${p.description} »${p.qty > 1 ? `, quantité ${p.qty}` : ""}`),
+        h("span", null, `« ${p.description} »${p.qty && p.qty !== 1 ? `, quantité ${nfQty.format(p.qty)}` : ""}`),
       ),
       h(
         "p",
@@ -905,6 +917,7 @@ function renderEditor() {
             class: "btn btn-small",
             onclick: () => {
               dismissed.add(key);
+              markDirty("parts", true);
               renderEditor();
               renderBar(state.current);
             },
@@ -1136,6 +1149,8 @@ async function save() {
   }
   if (state.dirty.parts) {
     body.parts = edit.parts.map(({ ref, qty }) => ({ ref, qty }));
+    // Parts to confirm the office chose to leave out; the others stay on the record.
+    body.dismiss = dismissedFor(sid);
     sent.push("parts");
   }
   if (state.dirty.leakCheck) {

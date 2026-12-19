@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { store } from "./src/store.js";
 import { euro, frDate, round2 } from "./src/csv.js";
+import { billingParts, mergePatchedParts } from "./src/parts.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const startedAt = new Date().toISOString();
@@ -66,7 +67,8 @@ function machineLabel(machine) {
 
 function billingInput(extraction) {
   return {
-    parts: (extraction.parts || []).filter((p) => p.ref).map((p) => ({ ref: p.ref, qty: p.qty || 1 })),
+    // Every part goes to the rules: one without a catalogue reference is reported, never dropped.
+    parts: billingParts(extraction.parts),
     durationMin: extraction.durationMin ?? null,
     leakCheck: Boolean(extraction.leakCheck),
     resultat: extraction.resultat ?? null,
@@ -104,6 +106,7 @@ async function analyse(jobId, text) {
     machine: ctx.machine,
     pieceAttendue: ctx.job.pieceAttendue || null,
     catalogue: db.catalogue,
+    noteText: clean, // a reference written in the note wins over the wording
   });
   const extraction = {
     parts,
@@ -346,14 +349,12 @@ app.patch("/api/submissions/:sid", h((req, res) => {
     s.extraction.durationMin = n;
     s.extraction.uncertain = (s.extraction.uncertain || []).filter((f) => !/dur/i.test(f));
   }
-  if (Array.isArray(body.parts)) {
-    s.extraction.parts = body.parts.map((p) => {
-      const part = db.catalogue.get(String(p.ref || ""));
-      if (!part) throw new HttpError(400, `Référence inconnue : ${p.ref}`);
-      const qty = Math.max(1, Math.round(Number(p.qty) || 1));
-      const previous = (s.extraction.parts || []).find((x) => x.ref === part.ref);
-      return { description: previous?.description || part.libelle, qty, ref: part.ref, libelle: part.libelle, prixVenteHt: part.prixVenteHt, toConfirm: false, candidates: [] };
-    });
+  if (Array.isArray(body.parts) || Array.isArray(body.dismiss)) {
+    // Matched parts come from the edit; parts still to confirm stay until picked or dismissed.
+    const payload = Array.isArray(body.parts)
+      ? body.parts
+      : (s.extraction.parts || []).filter((p) => p.ref).map((p) => ({ ref: p.ref, qty: p.qty }));
+    s.extraction.parts = mergePatchedParts(s.extraction.parts, payload, db.catalogue, body.dismiss);
   }
   if (body.leakCheck !== undefined) s.extraction.leakCheck = Boolean(body.leakCheck);
   const audit = s.draft?.audit;
