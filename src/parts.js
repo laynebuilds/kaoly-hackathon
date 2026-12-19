@@ -16,7 +16,7 @@ const refOf = (family, brand, digits) =>
 const TO_ORDER_RE = new RegExp([
   "\\b(a |en )?commander\\b", "\\bcommandees?\\b", "\\ben commande\\b", "\\bcommande passee\\b", "\\bcde?\\b", "\\bcder\\b",
   "\\bprevoir\\b", "\\bdevis\\b", "\\ba recevoir\\b", "\\bpas recu", "\\bon attend\\b", "\\ben attente\\b",
-  "\\bmanqu", "\\ben rupture\\b", "\\bpas dans le (camion|vehicule|kit)\\b", "\\bpas en stock\\b",
+  "\\bmanqu(?!e de (gaz|fluide|charge|froid|pression))", "\\ben rupture\\b", "\\bnecessaire\\b", "\\bdelai\\b", "\\ba installer\\b", "\\bpas dans le (camion|vehicule|kit)\\b", "\\bpas en stock\\b",
   "\\b(non|pas|plus) dispo", "\\bindispo", "\\bje repasse\\b", "\\ba remplacer\\b",
   "\\bout of stock\\b", "\\bto order\\b", "\\bon order\\b", "\\bnot available\\b", "\\bneed(s|ed)? to (be )?order",
 ].join("|"));
@@ -26,8 +26,11 @@ const ORDERED_RE = /(?<![a-zà-ÿ])commandée?s?(?![a-zà-ÿ])/i;
 const fold = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const isToOrder = (text) => TO_ORDER_RE.test(fold(text)) || ORDERED_RE.test(String(text ?? ""));
 // Positive signs that a part on this line was fitted: a parts-table row, or a "fitted" verb.
-const FITTED_RE = /\||\bqte\b|\bquantite\b|\bdesignation\b|\bpieces? (fournies?|posees?)\b|\bpose(e|es|s)?\b|\bremplace|\bchange(e|es|s)?\b|\bmonte(e|es|s)?\b|\bfourni|\binstalle|\bmis en place\b|\breplaced\b|\bfitted\b|\binstalled\b/;
+const FITTED_RE = /\||\bqte\b|\bquantite\b|\bdesignation\b|\bpieces? (fournies?|posees?)\b|\bpose(e|es|s)?\b|\bremplace(e|es|s)?\b|\bremplacement\b(?!\s+(necessaire|prevu|a prevoir|a faire|a programmer|a planifier))|\bchange(e|es|s)?\b|\bmonte(e|es|s)?\b|\bfourni(e|es|s)?\b|\binstalle(e|es|s)?\b|\bmis en place\b|\breplaced\b|\bfitted\b|\binstalled\b/;
 const saysFitted = (text) => FITTED_RE.test(fold(text));
+// The sentence of a line that holds a reference: a "fitted" verb about another part does not count.
+// (Split on . ! ? only: "Référence : X ; Désignation : Y ; Qté : Z" is one table row.)
+const sentenceOf = (line, ref) => line.split(/[.!?](?=\s|$)/).find((s) => compactText(s).includes(compactText(ref))) ?? line;
 
 /** Upper case, letters and digits only: "POMPE-GLA-\n114" and "POMPE/GLA/114" both give POMPEGLA114. */
 export const compactText = (s) => String(s ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -63,7 +66,7 @@ export function findRefsInText(text, catalogue) {
     const part = byRef.get(ref);
     if (!part || seen.has(ref)) return;
     seen.add(ref);
-    found.push({ ref, part, line: line.trim(), toOrder: isToOrder(line), fitted: saysFitted(line) });
+    found.push({ ref, part, line: line.trim(), toOrder: isToOrder(line), fitted: saysFitted(sentenceOf(line, ref)) });
   };
   const scan = (line) => {
     for (const m of line.toUpperCase().matchAll(REF_RE)) add(refOf(m[1], m[2], m[3]), line);
@@ -168,7 +171,13 @@ export function mergePatchedParts(previous, payload, catalogue, dismiss = []) {
       // it updates that same part; twice in one payload, it counts once. Never a second line,
       // never a lost part.
       const target = byId.get(settles ?? id);
-      if (!target || replaced.has(target.id)) continue;
+      if (!target) {
+        // The part was removed meanwhile (an earlier save): say so, never drop the pick silently.
+        const err = new Error("Cette pièce n'est plus sur le dossier : rechargez la page.");
+        err.status = 409;
+        throw err;
+      }
+      if (replaced.has(target.id)) continue;
       base = target;
     } else if (id !== null) {
       const same = byId.get(id);

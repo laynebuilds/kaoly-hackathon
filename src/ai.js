@@ -538,8 +538,12 @@ export function matchParts(parts, { machine = null, pieceAttendue = null, catalo
       return open(item, unique([only.part, usable, ...pool]));
     }
 
-    // 4. The part the planning expected wins when it is of that family.
+    // 4. The part the planning expected wins when it is of that family, unless the note names
+    //    another one of that family as fitted ("manque la 107, posé la 114 à la place"): then
+    //    the office decides, the written one first.
     if (!fitted.length && usable) {
+      const alsoFitted = written.filter((r) => r.fitted && r.part !== usable);
+      if (alsoFitted.length) return open(item, unique([...alsoFitted.map((r) => r.part), usable, ...pool]));
       expectedUsed = true;
       return picked(item, usable);
     }

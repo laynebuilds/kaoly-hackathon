@@ -203,6 +203,37 @@ test("with no planned part, a written reference is billed only when its line say
   assert.equal(fitted.ref, "VEVAP-FRI-114");
 });
 
+test("a fitted substitute is never replaced by the planned part without asking", () => {
+  const c = jobContext("PLAN-2026-0073"); // planned POMPE-GLA-107
+  const opts = { machine: c.machine, pieceAttendue: c.job.pieceAttendue, catalogue: db.catalogue };
+  for (const note of ["Manque la 107 au dépôt, posé POMPE-GLA-114 à la place, essais OK.", "La 107 n'est plus dispo, j'ai posé une POMPE-GLA-114."]) {
+    const [pump] = matchParts([{ description: "pompe de vidange", qty: 1 }], { ...opts, noteText: note });
+    assert.equal(pump.ref, null, note);
+    assert.deepEqual(pump.candidates.slice(0, 2).map((x) => x.ref), ["POMPE-GLA-114", "POMPE-GLA-107"], note);
+  }
+});
+
+test("only the sentence holding a reference says whether it was fitted", () => {
+  // No planned part. The fitted verb is about the fan taken from the truck, not about VEVAP-FRI-114.
+  for (const note of [
+    "Ventilateur évaporateur changé avec celui du camion, essais OK, 1h. Le 2e ventilateur VEVAP-FRI-114\nfatigue aussi, pas dispo, je repasse.",
+    "Ventilateur changé (stock camion). Le 2e ventilateur VEVAP-FRI-114 fatigue aussi, à surveiller.",
+  ]) {
+    const [fan] = match([{ description: "ventilateur évaporateur", qty: 1 }], note);
+    assert.equal(fan.ref, null, note);
+  }
+  // Future or supplier wording is not "fitted".
+  for (const note of ["Remplacement POMPE-GLA-114 nécessaire, client prévenu.", "Pompe POMPE-GLA-114 : délai fournisseur 5 jours.", "POMPE-GLA-114 à installer au prochain passage."]) {
+    const [pump] = match([{ description: "pompe de vidange", qty: 1 }], note);
+    assert.equal(pump.ref, null, note);
+  }
+});
+
+test("a pick for a part no longer on the record is refused, not dropped", () => {
+  const parts = assignPartIds(match(EXTRACTED, "Ventilateur changé VEVAP-FRI-100, recharge de gaz, 1h25."));
+  assert.throws(() => mergePatchedParts(parts, [{ id: "P1", ref: "VEVAP-FRI-100", qty: 1 }, { ref: "FLUID-UNI-100", qty: 0.3, settles: "P9" }], db.catalogue), (e) => e.status === 409);
+});
+
 test("text shaped like a reference but not in the catalogue changes nothing", () => {
   const c = jobContext("PLAN-2026-0145");
   const opts = { machine: c.machine, pieceAttendue: c.job.pieceAttendue, catalogue: db.catalogue };
