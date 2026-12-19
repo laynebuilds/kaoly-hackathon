@@ -130,7 +130,6 @@ function route() {
   window.scrollTo(0, 0);
 }
 window.addEventListener("popstate", route);
-document.getElementById("brand").addEventListener("click", (e) => { e.preventDefault(); go(null); });
 
 /* ---------- list view ---------- */
 
